@@ -60,10 +60,10 @@ variable {X 𝕜 E E' : Type*} [TopologicalSpace X] [MeasurableSpace X] [R1Space
 for `0 < p < ∞`. Strong continuity requires continuity after evaluation at each vector. -/
 theorem memLp_apply_of_continuous_apply (F : X → E →L[𝕜] E')
     (hF : ∀ v, Continuous fun x ↦ F x v)
-    {C : ℝ} (hC : ∀ x, ‖F x‖ ≤ C) (hp₀ : p ≠ 0) (hp : p ≠ ∞) (f : Lp E p μ) :
+    {C : ℝ} (hC : ∀ x, ‖F x‖ ≤ C) (_hp₀ : p ≠ 0) (hp : p ≠ ∞) (f : Lp E p μ) :
     MemLp (fun x ↦ F x (f x)) p μ :=
   (Lp.memLp f).of_le_mul (c := C)
-    (((Lp.memLp f).aefinStronglyMeasurable hp₀ hp).aestronglyMeasurable_apply_continuous hF
+    (((Lp.memLp f).aefinStronglyMeasurable hp).aestronglyMeasurable_apply_continuous hF
       (.of_forall fun x ↦ (F x).continuous.continuousAt) (.of_forall fun x ↦ map_zero (F x)))
     (.of_forall fun x ↦ (F x).le_of_opNorm_le (hC x) _)
 

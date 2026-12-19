@@ -63,7 +63,9 @@ theorem memLp_rpow_restrict_Ioo_iff {s c : ℝ} {p : ENNReal} (hc : 0 < c) (hp :
   have hmeas : AEStronglyMeasurable (fun t : ℝ => t ^ s) (volume.restrict (Ioo 0 c)) :=
     (by fun_prop : Measurable fun t : ℝ => t ^ s).aestronglyMeasurable
   rcases eq_or_ne p 0 with rfl | hp0
-  · simpa using memLp_zero_iff_aestronglyMeasurable.2 hmeas
+  · have : IsFiniteMeasure (volume.restrict (Ioo 0 c)) :=
+      isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
+    simpa using memLp_zero_iff.2 ⟨hmeas, measure_lt_top _ _⟩
   rw [← integrable_norm_rpow_iff hmeas hp0 hp, ← intervalIntegral.integrableOn_Ioo_rpow_iff hc]
   refine integrableOn_congr_fun (fun t ht => ?_) measurableSet_Ioo
   rw [Real.norm_of_nonneg (Real.rpow_nonneg ht.1.le _), ← Real.rpow_mul ht.1.le]

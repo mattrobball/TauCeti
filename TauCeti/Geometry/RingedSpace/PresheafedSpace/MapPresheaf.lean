@@ -34,7 +34,7 @@ instance faithful_mapPresheaf (F : C ⥤ D) [F.Faithful] : F.mapPresheaf.Faithfu
     obtain ⟨gb, gc⟩ := g
     obtain rfl : fb = gb := congr(($h).base)
     congr
-    ext U
+    ext ⟨U⟩
     exact F.map_injective congr(($h).c.app (.op U))
 
 end AlgebraicGeometry.PresheafedSpace

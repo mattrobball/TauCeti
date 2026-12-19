@@ -188,10 +188,13 @@ private theorem eLpNorm_adjointJet_comp_le (J : Sobolev1JetLp mu V p) :
 omit [Fact (1 ≤ p)] in
 include hm hmap hC hL in
 private theorem memLp_adjointJet_comp (J : Sobolev1JetLp mu V p) :
-    MemLp (fun x => adjointJet (fderiv ℝ Φ x) (J (Φ x))) p (mu.restrict U) :=
-  (eLpNorm_adjointJet_comp_le hm hmap hL J).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC)
-      (Lp.eLpNorm_lt_top J)))
+    MemLp (fun x => adjointJet (fderiv ℝ Φ x) (J (Φ x))) p (mu.restrict U) := by
+  have hJ := (Lp.aestronglyMeasurable J).comp_aemeasurable_of_map_absolutelyContinuous hm
+    (Measure.absolutelyContinuous_of_le_smul hmap)
+  exact (((Lp.memLp J).of_measure_le_smul hC hmap).comp_of_map hm).of_le_mul
+    (continuous_adjointJet.comp_aestronglyMeasurable
+      ((measurable_fderiv ℝ Φ).aestronglyMeasurable.prodMk hJ))
+    ((ae_restrict_mem U.isOpen.measurableSet).mono fun x hx => norm_adjointJet_le (hL x hx) _)
 
 /-- The pullback `(a, g) ↦ (a ∘ Φ, DΦ* (g ∘ Φ))` of `Lᵖ` value-gradient jets on `V` to jets on
 `U`, a bounded linear operator. -/

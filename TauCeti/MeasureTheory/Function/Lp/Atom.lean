@@ -257,9 +257,8 @@ private theorem bochnerDualMap_toLp_eq_of_eq_atomDensity (hp : p ≠ ∞) (hA : 
     bochnerDualMap 𝕜 X μ p q (hg.toLp g) = Φ := by
   ext f
   rw [bochnerDualMap_apply_of_ae_eq hg.coeFn_toLp (ae_eq_refl _)]
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   obtain ⟨J, hJc, hfJ⟩ :=
-    ((Lp.memLp f).aefinStronglyMeasurable hp0 hp).exists_countable_ae_mem_biUnion_of_ne_zero hcov
+    ((Lp.memLp f).aefinStronglyMeasurable hp).exists_countable_ae_mem_biUnion_of_ne_zero hcov
   have := hJc.to_subtype
   simp only [biUnion_eq_iUnion] at hfJ
   have hdJ : Pairwise (Disjoint on fun i : J ↦ A i) := hd.comp_of_injective Subtype.val_injective
@@ -323,7 +322,9 @@ theorem exists_bochnerDualMap_eq_of_atoms (hp : p ≠ ∞) (hμ : p ≠ 1 ∨ Si
   have hg_le : eLpNorm g q μ ≤ ENNReal.ofReal ‖Φ‖ :=
     Lp.eLpNorm_le_of_ae_tendsto (.of_forall fun F ↦ eLpNorm_sum_indicator_le hp hμ hA hd Φ _) hG
       (aestronglyMeasurable_of_tendsto_ae atTop hG (.of_forall hlim)) (.of_forall hlim)
-  have hg_mem : MemLp g q μ := hg_le.trans_lt ENNReal.ofReal_lt_top
+  have hg_mem : MemLp g q μ :=
+    (memLp_iff_eLpNorm_of_ne_zero (ENNReal.HolderConjugate.ne_zero q p)).2
+      (hg_le.trans_lt ENNReal.ofReal_lt_top)
   have hJ := bochnerDualMap_toLp_eq_of_eq_atomDensity hp hA hd hcov Φ hg_mem hg_eq
   refine ⟨hg_mem.toLp g, fun i hi ↦ ?_, hJ⟩
   filter_upwards [ae_restrict_of_ae hg_mem.coeFn_toLp, ae_restrict_mem (hA i).measurableSet]

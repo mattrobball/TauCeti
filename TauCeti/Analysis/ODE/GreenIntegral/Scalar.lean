@@ -197,16 +197,17 @@ theorem one_le_of_scalarGrowth (hpos : ∀ s, 0 < g s)
   rw [sub_self, mul_zero, Real.exp_zero, mul_one] at h
   exact (le_mul_iff_one_le_left (hpos 0)).1 h
 
-/-- Under the growth bound, `1 / g` lies in every `Lᵖ` of a half-line `(c, ∞)`. -/
+/-- Under the growth bound, `1 / g` has finite `Lᵖ` seminorm on a half-line `(c, ∞)` for
+every `p`. -/
 private theorem memLp_inv_Ioi (hg : AEMeasurable g) (hpos : ∀ s, 0 < g s)
     (hK : ∀ s t, s ≤ t → g s ≤ K * Real.exp (-α * (t - s)) * g t) (hα : 0 < α) (c : ℝ)
-    (q : ℝ≥0∞) : MemLp (fun t ↦ (g t)⁻¹) q (volume.restrict (Ioi c)) := by
-  have hK0 : 0 ≤ K := zero_le_one.trans (one_le_of_scalarGrowth hpos hK)
-  refine ((memLp_exp_neg_mul_Ioi hα c q).const_mul (K * Real.exp (α * c) * (g c)⁻¹)).of_le
-    hg.inv.aestronglyMeasurable.restrict ?_
+    (q : ℝ≥0∞) : eLpNorm (fun t ↦ (g t)⁻¹) q (volume.restrict (Ioi c)) < ∞ := by
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun t ↦ (g t)⁻¹)
+    (c := K * Real.exp (α * c) * (g c)⁻¹)
+    hg.inv.aestronglyMeasurable.restrict ?_ q).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_exp_neg_mul_Ioi hα c q))
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  have := hpos c
-  rw [Real.norm_of_nonneg (inv_nonneg.2 (hpos t).le), Real.norm_of_nonneg (by positivity)]
+  rw [Real.norm_of_nonneg (inv_nonneg.2 (hpos t).le), Real.norm_of_nonneg (Real.exp_pos _).le]
   calc (g t)⁻¹ ≤ K * Real.exp (-α * (t - c)) * (g c)⁻¹ := inv_le_mul_exp_mul_inv hpos hK ht.out.le
     _ = K * Real.exp (α * c) * (g c)⁻¹ * Real.exp (-α * t) := by
       rw [show -α * (t - c) = α * c + -α * t by ring, Real.exp_add]
@@ -219,7 +220,8 @@ theorem integrableOn_inv_smul_Ioi (hg : AEMeasurable g) (hpos : ∀ s, 0 < g s)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] {c : ℝ} (hf : MemLp f p (volume.restrict (Ioi c))) :
     IntegrableOn (fun t ↦ (g t)⁻¹ • f t) (Ioi c) :=
   memLp_one_iff_integrable.1 <|
-    (memLp_inv_Ioi hg hpos hK hα c (ENNReal.conjExponent p)).smul hf (r := 1)
+    ((memLp_iff_eLpNorm_of_ne_zero (ENNReal.HolderConjugate.ne_zero _ p)).2
+      (memLp_inv_Ioi hg hpos hK hα c (ENNReal.conjExponent p))).smul hf (r := 1)
 
 /-- **The Green integral solves the forced equation.** If `g` is a positive solution of
 `v' = b v` with `g s ≤ K exp (-α (t - s)) g t` for `s ≤ t` and `α > 0`, then for a continuous

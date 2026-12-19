@@ -478,7 +478,13 @@ exponent `p ∈ [0, ∞]`. -/
 @[simp]
 theorem memLp_decreasingRearrangement_iff (hf : AEMeasurable f μ) {p : ℝ≥0∞} :
     MemLp (μ.decreasingRearrangement f) p (volume.restrict (Ioi 0)) ↔ MemLp f p μ := by
-  rw [memLp_iff, memLp_iff, eLpNorm_decreasingRearrangement μ hf]
+  rcases eq_or_ne p 0 with rfl | hp0
+  · rw [memLp_exponent_zero (μ.measurable_decreasingRearrangement f).aestronglyMeasurable,
+      memLp_exponent_zero hf.aestronglyMeasurable]
+    simp_rw [Function.support, ← pos_iff_ne_zero]
+    rw [volume_restrict_setOf_lt_decreasingRearrangement]
+  rw [memLp_iff_eLpNorm_of_ne_zero hp0, memLp_iff_eLpNorm_of_ne_zero hp0,
+    eLpNorm_decreasingRearrangement μ hf]
 
 /-- The integral of the decreasing rearrangement of `c 1_A` over `(0, t]` is `c min (t, μ A)`. -/
 theorem lintegral_decreasingRearrangement_indicator (A : Set α) (c : ℝ≥0∞) (t : ℝ) :

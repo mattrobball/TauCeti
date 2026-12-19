@@ -159,6 +159,7 @@ theorem coeff_eq_coeff_zero_mul_of_gaussEquation {a b c : K} (hc : ∀ k : ℕ, 
     have hk₁ : (k : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero k
     have hk₂ : c + k ≠ 0 := fun h ↦ hc k (by linear_combination h)
     rw [ordinaryHypergeometricCoefficient_add_one]
+    generalize ordinaryHypergeometricCoefficient a b c k = q at hk ⊢
     field_simp
     linear_combination -hk
 

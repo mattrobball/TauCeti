@@ -201,16 +201,17 @@ theorem Wkp.exists_eLpNorm_value_le_mul_enorm_iteratedGradient_of_mem_wkp0Submod
   exact (eLpNorm_restrict_le _ _ _ _).trans hφ
 
 /-- **Integrability at the Sobolev exponent with zero boundary values.** If `E` has dimension
-`n > 0`, `1 ≤ p < ∞` and `1/q = 1/p - (m + 1)/n`, then every `u ∈ W^{m+1,p}_0(Ω)` lies in
-`L^q(Ω)`, on every open set `Ω`. The statement has content only when `(m + 1) p < n`: when
-`(m + 1) p = n` the relation gives `q = 0` in `ℝ≥0`, and the conclusion is trivial. -/
+`n > 0`, `1 ≤ p < ∞` and `1/q = 1/p - (m + 1)/n`, then every `u ∈ W^{m+1,p}_0(Ω)` has finite
+`L^q(Ω)` seminorm `eLpNorm u q`, on every open set `Ω` (for `q ≠ 0` this is membership in
+`L^q(Ω)`). The statement has content only when `(m + 1) p < n`: when `(m + 1) p = n` the
+relation gives `q = 0` in `ℝ≥0`, and the conclusion is trivial. -/
 theorem Wkp.memLp_value_of_mem_wkp0Submodule (hn : 0 < finrank ℝ E) {Ω : Opens E} {m : ℕ}
     (hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - (m + 1 : ℕ) / finrank ℝ E) {u : Wkp μ Ω p (m + 1)}
     (hu : u ∈ wkp0Submodule μ Ω p (m + 1)) :
-    MemLp (Wkp.value (m + 1) u : E → ℝ) q (μ.restrict Ω) := by
+    eLpNorm (Wkp.value (m + 1) u : E → ℝ) q (μ.restrict Ω) < ∞ := by
   obtain ⟨C, hC⟩ :=
     Wkp.exists_eLpNorm_value_le_mul_enorm_iteratedGradient_of_mem_wkp0Submodule (μ := μ) hn m hq
-  exact memLp_iff.2 ((hC Ω u hu).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top))
+  exact (hC Ω u hu).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top)
 
 /-- **The higher-order Gagliardo–Nirenberg–Sobolev inequality on the whole space.** If `E` has
 dimension `n > 0`, `1 ≤ p < ∞` and `1/q = 1/p - (m + 1)/n`, there is a constant `C` with

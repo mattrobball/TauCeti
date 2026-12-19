@@ -239,8 +239,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 def compression (e : n → H) : (H →L[ℂ] H) →CP CStarMatrix n n ℂ where
   toLinearMap :=
     { toFun T := ofMatrix (Matrix.of fun i j => ⟪e i, T (e j)⟫_ℂ)
-      map_add' S T := by ext i j; simp
-      map_smul' c T := by ext i j; simp }
+      map_add' S T := by ext i j; simp [inner_add_right]
+      map_smul' c T := by ext i j; simp [inner_smul_right] }
   -- The quadratic forms of the compression are those of `T` at the vectors `Σ_a v_a e_a`.
   map_cstarMatrix_nonneg' k M hM := by
     rw [← map_le_map_iff (CStarMatrix.compStarAlgEquiv ℂ (Fin k) n ℂ), map_zero]

@@ -1277,14 +1277,14 @@ theorem MemBMO.memLp_restrict_ball [CompleteSpace E]
     MemLp f p (μ.restrict (ball x₀ r)) := by
   have hfm : AEStronglyMeasurable f (μ.restrict (ball x₀ r)) :=
     hf.locallyIntegrable.aestronglyMeasurable.restrict
-  rcases eq_or_ne p 0 with rfl | hp0
-  · exact memLp_zero_iff_aestronglyMeasurable.2 hfm
   have hB : μ (ball x₀ r) ≠ ∞ := measure_ball_lt_top.ne
   have : IsFiniteMeasure (μ.restrict (ball x₀ r)) := isFiniteMeasure_restrict.2 hB
+  rcases eq_or_ne p 0 with rfl | hp0
+  · exact memLp_zero_iff.2 ⟨hfm, measure_lt_top _ _⟩
   set c := ⨍ y in ball x₀ r, f y ∂μ
   -- `f - c` lies in `Lᵖ(B)` by the `Lᵖ` form of the John–Nirenberg inequality.
   have hsub : MemLp (fun x => f x - c) p (μ.restrict (ball x₀ r)) := by
-    refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp
+    refine (memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp
       (hfm.sub aestronglyMeasurable_const)).2 ?_
     obtain ⟨C, hC⟩ := exists_setLAverage_enorm_sub_setAverage_rpow_le_mul_bmoSeminorm_rpow
       (ι := ι) (ENNReal.toReal_pos hp0 hp)

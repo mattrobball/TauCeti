@@ -65,10 +65,9 @@ membership in `Lᵖ`, for every exponent `p`. This generalizes Mathlib's
 theorem AEEqFun.compQuasiMeasurePreserving_mem_Lp {g : β →ₘ[ν] E} (hg : g ∈ Lp E p ν)
     (hf : QuasiMeasurePreserving f μ ν) (hC : C ≠ ∞) (hmap : μ.map f ≤ C • ν) :
     g.compQuasiMeasurePreserving f hf ∈ Lp E p μ := by
-  rw [Lp.mem_Lp_iff_eLpNorm_lt_top] at hg ⊢
-  rw [eLpNorm_congr_ae (AEEqFun.coeFn_compQuasiMeasurePreserving g hf)]
-  exact (eLpNorm_comp_le_of_map_le_smul hf.aemeasurable hmap p).trans_lt
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hg)
+  rw [Lp.mem_Lp_iff_memLp] at hg ⊢
+  rw [memLp_congr_ae (AEEqFun.coeFn_compQuasiMeasurePreserving g hf)]
+  exact (hg.of_measure_le_smul hC hmap).comp_of_map hf.aemeasurable
 
 namespace Lp
 
@@ -173,7 +172,8 @@ theorem mem_range_compOfMapLeSmul_iff (hf : AEMeasurable f μ) (hC : C ≠ ∞)
     rw [← eLpNorm_map_measure (by rw [hmap]; exact hu.aestronglyMeasurable) hf, hmap,
       eLpNorm_smul_measure_of_ne_zero hC₀, smul_eq_mul]
   have hu' : MemLp u p ν := by
-    refine ENNReal.lt_top_of_mul_ne_top_right (a := C ^ (1 / p).toReal) ?_
+    refine (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le Fact.out).ne').2 <|
+      ENNReal.lt_top_of_mul_ne_top_right (a := C ^ (1 / p).toReal) ?_
       (ENNReal.rpow_pos (pos_iff_ne_zero.2 hC₀) hC).ne'
     rw [← hnorm, ← eLpNorm_congr_ae hh]
     exact Lp.eLpNorm_ne_top h

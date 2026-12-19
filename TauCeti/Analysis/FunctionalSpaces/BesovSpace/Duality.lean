@@ -439,7 +439,8 @@ theorem toDistr_apply_eq_besovPairing (u : BesovSpace F φ s p q)
             (k + φ.littlewoodPaleyOverlap φ), SchwartzMap.fourierMultiplierCLM ℂ
             (fun ξ ↦ (φ.inhomogeneousLittlewoodPaley j ξ : ℂ)) ψ) x • u.block k x := by
         refine integral_congr_ae ?_
-        filter_upwards [(enlargedBlock_eq_toLp hw k).symm ▸ SchwartzMap.coeFn_toLp _ p' volume]
+        have hp' : p' ≠ 0 := (one_pos.trans_le (Fact.out : 1 ≤ p')).ne'
+        filter_upwards [(enlargedBlock_eq_toLp hw k).symm ▸ SchwartzMap.coeFn_toLp _ hp' volume]
           with x hx
         simp [hx, Finset.sum_smul]
     _ = ∑ j ∈ Finset.Ico (k + 1 - φ.littlewoodPaleyOverlap φ) (k + φ.littlewoodPaleyOverlap φ),

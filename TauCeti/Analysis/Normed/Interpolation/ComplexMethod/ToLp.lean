@@ -391,7 +391,9 @@ theorem memLp_toAEEqFun [SigmaFinite μ] (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hp : p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹) (hp_top : p ≠ ∞)
     (u : (lebesgue ℂ E μ p₀ p₁).ComplexMethodSpace θ) :
     MemLp (L1AddLinfty.toAEEqFun ℂ ((lebesgue ℂ E μ p₀ p₁).sumSpaceEmbed (toSum u))) p μ :=
-  memLp_iff.2 ((eLpNorm_toAEEqFun_le hθ hp hp_top u).trans_lt ENNReal.ofReal_lt_top)
+  (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le
+    (one_le_of_inv_eq Fact.out Fact.out (Ioo_subset_Icc_self hθ) hp))).2
+    ((eLpNorm_toAEEqFun_le hθ hp hp_top u).trans_lt ENNReal.ofReal_lt_top)
 
 variable [SigmaFinite μ] (hθ : θ ∈ Ioo (0 : ℝ) 1)
   (hp : p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹) (hp_top : p ≠ ∞)

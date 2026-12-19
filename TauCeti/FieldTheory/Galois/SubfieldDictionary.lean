@@ -94,9 +94,10 @@ noncomputable def intermediateFieldEquivSubgroup :
 @[simp]
 theorem coe_intermediateFieldEquivSubgroup_apply (E' : IntermediateField F K) :
     (OrderDual.ofDual (K.intermediateFieldEquivSubgroup E')).val = (lift E').fixingSubgroup := by
-  erw [OrderIso.trans_apply, OrderIso.Iic_apply_coe]
-  simp [liftOrderIso_apply]
-  rfl
+  refine (OrderIso.Iic_apply_coe (IsGalois.intermediateFieldEquivSubgroup (F := F) (E := L)) K
+    (liftOrderIso K E')).trans ?_
+  rw [liftOrderIso_apply]
+  exact IsGalois.ofDual_intermediateFieldEquivSubgroup_apply _
 
 /-- **The inverse sends a subgroup to its fixed field**, read inside `L` through `lift`. -/
 @[simp]

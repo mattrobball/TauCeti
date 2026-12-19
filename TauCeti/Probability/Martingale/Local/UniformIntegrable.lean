@@ -55,8 +55,13 @@ theorem memLp_of_uniformIntegrable_stoppedProcess [NormedAddCommGroup E]
     (hτ : IsPreLocalizingSequence ℱ τ P) {t : ι}
     (hUI : UniformIntegrable (fun n ↦ MeasureTheory.stoppedProcess
       (fun s ↦ {ω | ⊥ < τ n ω}.indicator (X s)) (τ n) t) p P) :
-    MemLp (X t) p P :=
-  hUI.memLp_of_ae_tendsto (hτ.ae_tendsto_stoppedProcess X t)
+    eLpNorm (X t) p P < ∞ := by
+  have htends := hτ.ae_tendsto_stoppedProcess X t
+  rcases eq_or_ne p 0 with rfl | hp
+  · rw [eLpNorm_exponent_zero
+      (aestronglyMeasurable_of_tendsto_ae atTop (fun n ↦ hUI.aestronglyMeasurable n) htends)]
+    exact ENNReal.zero_lt_top
+  · exact (hUI.memLp_of_ae_tendsto htends hp).eLpNorm_lt_top
 
 end ProbabilityTheory.IsPreLocalizingSequence
 
@@ -80,7 +85,7 @@ theorem martingale_of_uniformIntegrable_stoppedProcess
   let Y := fun n ↦ MeasureTheory.stoppedProcess
     (fun t ↦ {ω | ⊥ < τ n ω}.indicator (X t)) (τ n)
   have hLp (t : ι) : MemLp (X t) p P :=
-    hτ.memLp_of_uniformIntegrable_stoppedProcess (hUI t)
+    memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hτ.memLp_of_uniformIntegrable_stoppedProcess (hUI t))
   have hconv (t : ι) :
       Tendsto (fun n ↦ eLpNorm (Y n t - X t) p P) atTop (𝓝 0) :=
     tendsto_Lp_finite_of_tendsto_ae hp hp_top (fun n ↦ (hUI t).aestronglyMeasurable n)

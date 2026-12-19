@@ -230,7 +230,8 @@ private theorem memLp_one_add_norm_sq_rpow_smul_of_hasSum_of_countable {ι : Typ
     · gcongr
       exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hKle
   have hgL (i : ι) : MemLp (g i) 2 (volume.restrict Γ') :=
-    (hgle i).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hM.lt_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((hgle i).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hM.lt_top))
   -- The series of weighted translates converges absolutely in `L²(Γ')`, to `⟨η⟩ ^ s G η`.
   set f : ι → Lp ℂ 2 (volume.restrict Γ') := fun i ↦ (hgL i).toLp (g i)
   have hsum : ∑' i, ‖f i‖ₑ ≠ ⊤ := by

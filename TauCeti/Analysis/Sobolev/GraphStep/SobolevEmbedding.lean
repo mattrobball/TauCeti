@@ -104,9 +104,14 @@ theorem memLp_prev_of_inv_add_inv_eq_inv (hpstar : pstar ≠ ∞)
     (hexp : pstar⁻¹ + (finrank ℝ E : ℝ≥0∞)⁻¹ = p⁻¹)
     (u : WeakDerivStep volume ⊤ p
       (ContinuousLinearMap.id ℝ (Lp F p ((volume : Measure E).restrict (⊤ : Opens E))))) :
-    MemLp ⇑(prev _ u) pstar volume :=
-  memLp_iff.2 <| (eLpNorm_prev_le_sobolevConst_mul_enorm_weakFDeriv hpstar hexp u).trans_lt
-    (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top)
+    MemLp ⇑(prev _ u) pstar volume := by
+  have hpstar0 : pstar ≠ 0 := by
+    rintro rfl
+    rw [ENNReal.inv_zero, top_add, eq_comm, ENNReal.inv_eq_top] at hexp
+    exact (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne' hexp
+  exact (memLp_iff_eLpNorm_of_ne_zero hpstar0).2 <|
+    (eLpNorm_prev_le_sobolevConst_mul_enorm_weakFDeriv hpstar hexp u).trans_lt
+      (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top)
 
 variable [Fact (1 ≤ pstar)]
 

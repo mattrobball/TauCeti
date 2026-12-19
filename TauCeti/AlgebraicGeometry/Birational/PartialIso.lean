@@ -36,12 +36,6 @@ namespace AlgebraicGeometry.Scheme.PartialIso
 
 variable {X Y : Scheme.{u}}
 
-/-- The partial map of a partial isomorphism is dominant: its image is a dense open. -/
-instance isDominant_toPartialMap_hom (φ : X.PartialIso Y) : IsDominant φ.toPartialMap.hom := by
-  have := Opens.isDominant_ι φ.dense_target
-  have : IsDominant (φ.iso.hom ≫ φ.target.ι) := inferInstance
-  rwa [toPartialMap_hom]
-
 /-- The partial map of a partial isomorphism followed by that of its inverse is equivalent to the
 identity. -/
 theorem toPartialMap_comp_symm_equiv [PreirreducibleSpace X] [Nonempty Y] (φ : X.PartialIso Y) :

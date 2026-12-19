@@ -455,19 +455,21 @@ theorem hasDerivAt_integral_inner_of_tendsto_sum_waveSinPropagator_block
     HasDerivAt (fun t ↦ ∫ x, ⟪ψ x, U t x⟫_ℂ)
       (∑' j, ∫ x, ⟪ψ x, waveCosPropagator ℂ t (g.block j) x⟫_ℂ) t := by
   have := (ENNReal.HolderConjugate.conjExponent (Fact.out : (1 : ℝ≥0∞) ≤ r)).symm
+  have hr0 : ENNReal.conjExponent r ≠ 0 := ENNReal.HolderConjugate.ne_zero _ r
   -- At every time the pairing of `U(τ)` is the sum of the pairings of the pieces.
   have hsum (τ : ℝ) : HasSum (fun j ↦ ⟪ψ.toLp 2, waveSinPropagator ℂ τ (g.block j)⟫_ℂ)
       (∫ x, ⟪ψ x, U τ x⟫_ℂ) := by
     have hlim := ENNReal.Tendsto.const_mul (hU τ)
-      (Or.inr (ψ.memLp (ENNReal.conjExponent r) volume).eLpNorm_ne_top)
+      (Or.inr (ψ.memLp (ENNReal.conjExponent r) hr0 volume).eLpNorm_ne_top)
     rw [mul_zero] at hlim
     rw [HasSum, tendsto_iff_edist_tendsto_0]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
       fun s ↦ ?_
     rw [← inner_sum, ← ψ.integral_inner_eq_inner_toLp, edist_comm, eDist_eq_eNorm_sub,
-      ← integral_sub ((ψ.memLp (ENNReal.conjExponent r) volume).integrable_inner_of_holderConjugate
-        (Lp.memLp (U τ)))
-      ((ψ.memLp 2 volume).integrable_inner_of_holderConjugate (Lp.memLp _))]
+      ← integral_sub
+        ((ψ.memLp (ENNReal.conjExponent r) hr0 volume).integrable_inner_of_holderConjugate
+          (Lp.memLp (U τ)))
+      ((ψ.memLp 2 two_ne_zero volume).integrable_inner_of_holderConjugate (Lp.memLp _))]
     simp_rw [← inner_sub_right]
     exact enorm_integral_inner_le (u := ψ)
   obtain ⟨u, hu, hK⟩ := φ.exists_summable_norm_inner_waveCosPropagator_block_le hσ ψ g

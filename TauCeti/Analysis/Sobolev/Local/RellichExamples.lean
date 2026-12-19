@@ -440,8 +440,11 @@ theorem exists_wkp_halfSine_norm_le {p : ℝ≥0∞} [Fact (1 ≤ p)] {W : Opens
     simp only [toDual_gradient]
     exact eLpNorm_fderiv_halfSine_le m p W
   obtain ⟨v, hv, hvg⟩ := W1p.exists_value_gradient_ae_eq_of_contDiffOn
-    (contDiff_halfSine m).contDiffOn (memLp_iff.2 (hu.trans_lt (lt_top_iff_ne_top.2 hc)))
-    (memLp_iff.2 (hg.trans_lt (lt_top_iff_ne_top.2 hc)))
+    (contDiff_halfSine m).contDiffOn
+    ((memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le Fact.out)).2
+      (hu.trans_lt (lt_top_iff_ne_top.2 hc)))
+    ((memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le Fact.out)).2
+      (hg.trans_lt (lt_top_iff_ne_top.2 hc)))
   refine ⟨v, (W1p.norm_le_norm_value_add_norm_gradient v).trans ?_, (Wkp.value_one v).symm ▸ hv⟩
   rw [two_mul, Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae hv, eLpNorm_congr_ae hvg]
   exact add_le_add (ENNReal.toReal_mono hc hu) (ENNReal.toReal_mono hc hg)

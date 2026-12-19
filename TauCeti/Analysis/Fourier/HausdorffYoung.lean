@@ -158,7 +158,8 @@ theorem eLpNorm_fourier_le {f : E → ℂ} (hf : Integrable f) {p : ℝ≥0∞} 
 `p' = p.conjExponent` is the conjugate exponent. -/
 theorem memLp_fourier {f : E → ℂ} (hf : Integrable f) {p : ℝ≥0∞} (hfp : MemLp f p)
     (hp₁ : 1 ≤ p) (hp₂ : p ≤ 2) : MemLp (𝓕 f) p.conjExponent :=
-  memLp_iff.2 ((hf.eLpNorm_fourier_le hp₁ hp₂).trans_lt hfp.eLpNorm_lt_top)
+  (memLp_iff_eLpNorm_of_pos (zero_lt_two.trans_le (ENNReal.two_le_conjExponent hp₂))).2
+    ((hf.eLpNorm_fourier_le hp₁ hp₂).trans_lt hfp.eLpNorm_lt_top)
 
 end MeasureTheory.Integrable
 
@@ -194,7 +195,8 @@ theorem exists_mul_eLpNorm_lt_eLpNorm_fourier [Nontrivial E] {p : ℝ≥0∞} (h
         rw [norm_gaussian_apply, norm_gaussian_apply]
         simp)
   set K := eLpNorm (gaussian hπ : 𝓢(E, ℂ)) p volume
-  have hKtop : K ≠ ∞ := ((gaussian hπ : 𝓢(E, ℂ)).memLp p volume).eLpNorm_lt_top.ne
+  have hKtop : K ≠ ∞ :=
+    ((gaussian hπ : 𝓢(E, ℂ)).memLp p (by positivity) volume).eLpNorm_ne_top
   -- The `L^{p'}` norm of `𝓕 f_t` is `c ‖π + i t‖ ^ e` with `e = n / p' - n / 2 > 0`.
   set e := n / q.toReal - n / 2
   have he : 0 < e := by

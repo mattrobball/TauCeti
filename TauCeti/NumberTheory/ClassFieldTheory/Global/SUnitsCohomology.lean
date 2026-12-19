@@ -168,7 +168,7 @@ private theorem sUnitsValuationHom_eq_zero_iff
     sUnitsValuationHom L S x = 0 ↔ (x.toMul : Lˣ) ∈ (primesAbove (𝓞 K) (𝓞 L) ∅).unit L := by
   rw [primesAbove_empty, ← Subgroup.mem_subgroupOf, ← Set.unitValuation_ker, MonoidHom.mem_ker,
     ← MonoidAlgebra.coeff_inj, funext_iff, Finsupp.ext_iff]
-  simp [coeff_sUnitsValuationHom]
+  simp [coeff_sUnitsValuationHom, -toAdd_valuationOfNeZero_eq_log]
 
 variable (L) in
 /-- The valuation sequence `U_{L,∅} → U_{L,S} → ℤ[S_L]`. -/

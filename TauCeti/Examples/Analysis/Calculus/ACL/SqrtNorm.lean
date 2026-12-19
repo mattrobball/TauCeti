@@ -97,7 +97,8 @@ theorem isACLpOn_sqrtNorm_iff {p : ℝ≥0∞} : IsACLpOn sqrtNorm p univ ↔ p 
   · intro hp
     refine ⟨isACLOn_sqrtNorm, fun K _ hK ↦ ?_⟩
     rcases eq_or_ne p 0 with rfl | hp0
-    · exact memLp_zero_iff_aestronglyMeasurable.2 hm.restrict
+    · have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hK.measure_ne_top
+      exact memLp_zero_iff.2 ⟨hm.restrict, measure_lt_top _ _⟩
     have hptop : p ≠ ∞ := hp.ne_top
     refine (integrable_norm_rpow_iff hm.restrict hp0 hptop).1 ?_
     obtain ⟨R, hR⟩ := hK.isBounded.subset_ball (0 : ℝ²)

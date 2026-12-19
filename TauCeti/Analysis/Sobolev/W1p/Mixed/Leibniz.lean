@@ -82,9 +82,11 @@ theorem HasWeakFDerivOn.memLpLoc_of_holderTriple (hp : (finrank ℝ E : ℝ≥0)
     (G := G) (r := r) hp hqp hK hKW
   have hgW := hgq.memLp_restrict_of_isCompact_closure hWc hWΩ
   have hDW := hDg.memLp_restrict_of_isCompact_closure hWc hWΩ
-  exact (hC g Dg (hg.mono (subset_closure.trans hWΩ)) hgW hDW).trans_lt
-    (ENNReal.mul_lt_top ENNReal.coe_lt_top
-      (ENNReal.add_lt_top.2 ⟨hgW.eLpNorm_lt_top, hDW.eLpNorm_lt_top⟩))
+  have := isFiniteMeasure_restrict.2 (hK.measure_lt_top (μ := μ)).ne
+  exact memLp_iff_eLpNorm_of_isFiniteMeasure.2 <|
+    (hC g Dg (hg.mono (subset_closure.trans hWΩ)) hgW hDW).trans_lt
+      (ENNReal.mul_lt_top ENNReal.coe_lt_top
+        (ENNReal.add_lt_top.2 ⟨hgW.eLpNorm_lt_top, hDW.eLpNorm_lt_top⟩))
 
 /-- **Order-zero mixed products.** For `dim E < p` and `1 ≤ q ≤ p`, the product of a locally
 `Lᵖ` map with a weakly differentiable map with finite-dimensional values which, with its weak

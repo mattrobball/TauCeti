@@ -81,7 +81,7 @@ theorem MemLp.of_le_of_le {f : α → ε} {p₀ p p₁ : ℝ≥0∞} (hf₀ : Me
   · rwa [top_le_iff.1 h₁] at hf₁
   have hp0 : p ≠ 0 := (hp₀.bot_lt.trans_le h₀).ne'
   have hmeas := hf₀.aestronglyMeasurable
-  refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hmeas).2 ?_
+  refine (memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp hmeas).2 ?_
   have hI₀ := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp₀ (ne_top_of_le_ne_top hp h₀)
     hf₀.eLpNorm_lt_top
   have hle : p₀.toReal ≤ p.toReal := ENNReal.toReal_mono hp h₀
@@ -223,7 +223,7 @@ finite. -/
 theorem memLp_indicator_of_setLIntegral_rpow_ne_top {f : α → E} (hf : AEStronglyMeasurable f μ)
     {s : ℝ≥0∞} (hs0 : s ≠ 0) (hs : s ≠ ∞) {S : Set α} (hS : NullMeasurableSet S μ)
     (hfin : ∫⁻ x in S, ‖f x‖ₑ ^ s.toReal ∂μ ≠ ∞) : MemLp (S.indicator f) s μ := by
-  rw [MemLp, eLpNorm_indicator_eq_setLIntegral_rpow hf hs0 hs hS]
+  rw [memLp_iff_eLpNorm_of_ne_zero hs0, eLpNorm_indicator_eq_setLIntegral_rpow hf hs0 hs hS]
   exact ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin
 
 /-- A function in `Lᵖ` is the sum of a function in `L^{p₀}` and a function in `L^{p₁}` for every
@@ -236,8 +236,46 @@ theorem MemLp.exists_add_ae_eq_of_le_of_le {f : α → E} {p₀ p p₁ : ℝ≥0
   have hf' := hf.aestronglyMeasurable
   have hg := eLpNorm_indicator_eLpNorm_lt_enorm_le hf' h₀
   have hh := eLpNorm_indicator_enorm_le_eLpNorm_le hf' h₁
-  refine ⟨_, _, hg.trans_lt hf.eLpNorm_lt_top, hg, hh.trans_lt hf.eLpNorm_lt_top, hh,
-    Filter.Eventually.of_forall fun x => ?_⟩
+  -- Every part of `f` is supported in the support of `f`.
+  have hsupp (S : Set α) :
+      (Function.support fun x ↦ ‖S.indicator f x‖ₑ) ⊆ Function.support fun x ↦ ‖f x‖ₑ := by
+    rw [Function.support_eNorm, Function.support_eNorm, Set.support_indicator]
+    exact Set.inter_subset_right
+  have hgmem : MemLp ({x | eLpNorm f p μ < ‖f x‖ₑ}.indicator f) p₀ μ := by
+    rcases eq_or_ne p₀ 0 with rfl | hp₀0
+    · refine memLp_zero_iff.2
+        ⟨hf'.indicator₀ (nullMeasurableSet_lt aemeasurable_const hf'.eNorm), ?_⟩
+      rcases eq_or_ne p 0 with rfl | hp0
+      · exact (measure_mono (hsupp _)).trans_lt hf.measure_support_lt_top
+      have hsub : (Function.support fun x ↦ ‖{x | eLpNorm f p μ < ‖f x‖ₑ}.indicator f x‖ₑ) ⊆
+          {x | eLpNorm f p μ < ‖f x‖ₑ} := by
+        rw [Function.support_eNorm, Set.support_indicator]
+        exact Set.inter_subset_left
+      refine (measure_mono hsub).trans_lt ?_
+      rcases eq_or_ne p ∞ with rfl | hp
+      · -- `‖f‖ ≤ ‖f‖_∞` almost everywhere.
+        have hnull : μ {x | eLpNorm f ∞ μ < ‖f x‖ₑ} = 0 := by
+          rw [eLpNorm_exponent_top hf']
+          exact measure_mono_null (fun x hx ↦ not_le.2 hx) (ae_iff.1 ae_le_eLpNormEssSup)
+        simp [hnull]
+      rcases eq_or_ne (eLpNorm f p μ) 0 with ht0 | ht0
+      · -- `f` vanishes almost everywhere.
+        have hnull : μ {x | eLpNorm f p μ < ‖f x‖ₑ} = 0 := by
+          refine measure_mono_null (fun x hx ↦ ?_) (ae_iff.1 ((eLpNorm_eq_zero_iff hp0).1 ht0))
+          have hx' : (0 : ℝ≥0∞) < ‖f x‖ₑ := ht0 ▸ hx
+          exact eNorm_ne_zero.1 hx'.ne'
+        simp [hnull]
+      exact (hf.meas_ge_lt_top'_eNorm hp0 hp ht0 fun h ↦ absurd h hf.eLpNorm_lt_top.ne).trans_le'
+        (measure_mono (Set.ofPred_subset_ofPred.2 fun x hx ↦ le_of_lt hx))
+    · exact (memLp_iff_eLpNorm_of_ne_zero hp₀0).2 (hg.trans_lt hf.eLpNorm_lt_top)
+  have hhmem : MemLp ({x | ‖f x‖ₑ ≤ eLpNorm f p μ}.indicator f) p₁ μ := by
+    rcases eq_or_ne p₁ 0 with rfl | hp₁0
+    · obtain rfl : p = 0 := nonpos_iff_eq_zero.1 h₁
+      exact memLp_zero_iff.2
+        ⟨hf'.indicator₀ (nullMeasurableSet_le hf'.eNorm aemeasurable_const),
+          (measure_mono (hsupp _)).trans_lt hf.measure_support_lt_top⟩
+    · exact (memLp_iff_eLpNorm_of_ne_zero hp₁0).2 (hh.trans_lt hf.eLpNorm_lt_top)
+  refine ⟨_, _, hgmem, hg, hhmem, hh, Filter.Eventually.of_forall fun x => ?_⟩
   by_cases hx : eLpNorm f p μ < ‖f x‖ₑ
   · simp [hx, not_le.2 hx]
   · simp [hx, not_lt.1 hx]

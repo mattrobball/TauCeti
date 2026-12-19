@@ -403,16 +403,16 @@ private theorem ae_eq_restrict_chart_iff (p : M)
     rw [← (measurePreserving_coordEquiv_symm E).measure_preimage_emb hemb, hpre]
   rw [← himg, hvol]
 
-/-- If the chart density is at least `m > 0` on `Ω`, precomposition with `chartInvMap p` multiplies
-`Lʳ` norms by at most `m^(-1/r)`: `‖f ∘ chartInvMap p‖_{Lʳ(Ω)} ≤ m^(-1/r) ‖f‖_{Lʳ(M)}`. -/
-private theorem eLpNorm_comp_chartInvMap_le (p : M)
+/-- If the chart density is at least `m > 0` on `Ω`, then `chartInvMap p` agrees on `Ω` with a
+measurable map pushing the volume of `Ω` forward to at most `m⁻¹` times the Riemannian volume. -/
+private theorem exists_measurable_ae_eq_chartInvMap_map_le (p : M)
     {Ω : Opens (EuclideanSpace ℝ (Fin (finrank ℝ E)))}
     (hΩt : MapsTo (coordEquiv E).symm Ω (extChartAt I p).target)
     {m : ℝ} (hm : 0 < m)
-    (hρ : ∀ y ∈ Ω, m ≤ chartVolumeDensity (I := I) p (chartInvMap (I := I) p y))
-    (r : ℝ≥0∞) (f : M → ℝ) :
-    eLpNorm (fun y ↦ f (chartInvMap (I := I) p y)) r (volume.restrict (Ω : Set _)) ≤
-      ENNReal.ofReal m⁻¹ ^ (1 / r).toReal * eLpNorm f r (riemannianVolume I M) := by
+    (hρ : ∀ y ∈ Ω, m ≤ chartVolumeDensity (I := I) p (chartInvMap (I := I) p y)) :
+    ∃ ψ : EuclideanSpace ℝ (Fin (finrank ℝ E)) → M, Measurable ψ ∧
+      (volume.restrict (Ω : Set _)).map ψ ≤ ENNReal.ofReal m⁻¹ • riemannianVolume I M ∧
+      ψ =ᵐ[volume.restrict (Ω : Set _)] chartInvMap (I := I) p := by
   classical
   let ΩE : Set E := (coordEquiv E).symm '' (Ω : Set _)
   have hΩEo : IsOpen ΩE := (coordEquiv E).symm.toHomeomorph.isOpenMap _ Ω.isOpen
@@ -451,12 +451,24 @@ private theorem eLpNorm_comp_chartInvMap_le (p : M)
           refine setLIntegral_comp_extChartAt_symm_le_mul_lintegral p hΩEo hΩEt hm ?_ _
           rintro _ ⟨y, hy, rfl⟩
           exact hρ y hy
-  have hψf : f ∘ ψ =ᵐ[volume.restrict (Ω : Set _)] fun y ↦ f (chartInvMap (I := I) p y) := by
-    filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with y hy
-    have hmemE : (coordEquiv E).symm y ∈ ΩE := ⟨y, hy, rfl⟩
-    simp only [Function.comp_apply, ψ, ψ₀, chartInvMap, piecewise_eq_of_mem _ _ _ hmemE]
-  rw [← eLpNorm_congr_ae hψf]
-  exact eLpNorm_comp_le_of_map_le_smul hψm.aemeasurable hmap r
+  refine ⟨ψ, hψm, hmap, ?_⟩
+  filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with y hy
+  have hmemE : (coordEquiv E).symm y ∈ ΩE := ⟨y, hy, rfl⟩
+  simp only [Function.comp_apply, ψ, ψ₀, chartInvMap, piecewise_eq_of_mem _ _ _ hmemE]
+
+/-- If the chart density is at least `m > 0` on `Ω`, precomposition with `chartInvMap p` multiplies
+`Lʳ` norms by at most `m^(-1/r)`: `‖f ∘ chartInvMap p‖_{Lʳ(Ω)} ≤ m^(-1/r) ‖f‖_{Lʳ(M)}`. -/
+private theorem eLpNorm_comp_chartInvMap_le (p : M)
+    {Ω : Opens (EuclideanSpace ℝ (Fin (finrank ℝ E)))}
+    (hΩt : MapsTo (coordEquiv E).symm Ω (extChartAt I p).target)
+    {m : ℝ} (hm : 0 < m)
+    (hρ : ∀ y ∈ Ω, m ≤ chartVolumeDensity (I := I) p (chartInvMap (I := I) p y))
+    (r : ℝ≥0∞) (f : M → ℝ) :
+    eLpNorm (fun y ↦ f (chartInvMap (I := I) p y)) r (volume.restrict (Ω : Set _)) ≤
+      ENNReal.ofReal m⁻¹ ^ (1 / r).toReal * eLpNorm f r (riemannianVolume I M) := by
+  obtain ⟨ψ, hψm, hmap, hψ⟩ := exists_measurable_ae_eq_chartInvMap_map_le p hΩt hm hρ
+  exact (eLpNorm_congr_ae (hψ.fun_comp f)).symm.trans_le
+    (eLpNorm_comp_le_of_map_le_smul hψm.aemeasurable hmap r)
 
 /-- Precomposition with `chartInvMap p` maps `Lʳ(M)` into `Lʳ(Ω)` whenever the chart density is
 bounded below on `Ω`. -/
@@ -466,10 +478,10 @@ private theorem memLp_comp_coordEquiv_of_memLp (p : M)
     {m : ℝ} (hm : 0 < m)
     (hρ : ∀ y ∈ Ω, m ≤ chartVolumeDensity (I := I) p (chartInvMap (I := I) p y))
     {r : ℝ≥0∞} {f : M → ℝ} (hf : MemLp f r (riemannianVolume I M)) :
-    MemLp (fun y ↦ f (chartInvMap (I := I) p y)) r (volume.restrict (Ω : Set _)) :=
-  memLp_iff.2 ((eLpNorm_comp_chartInvMap_le p hΩt hm hρ r f).trans_lt
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg
-      ENNReal.ofReal_ne_top) (memLp_iff.1 hf)))
+    MemLp (fun y ↦ f (chartInvMap (I := I) p y)) r (volume.restrict (Ω : Set _)) := by
+  obtain ⟨ψ, hψm, hmap, hψ⟩ := exists_measurable_ae_eq_chartInvMap_map_le p hΩt hm hρ
+  exact (((hf.smul_measure ENNReal.ofReal_ne_top).mono_measure hmap).comp_of_map
+    hψm.aemeasurable).ae_eq (hψ.fun_comp f)
 
 /-- `eLpNorm_comp_chartInvMap_le` for `L²` classes `v`, `F` of `f ∘ chartInvMap p` and `f`. -/
 private theorem norm_le_sqrt_inv_mul_of_ae_eq_comp_chartInvMap (p : M)
@@ -1009,8 +1021,7 @@ theorem exists_eq_ofSmooth_and_neg_laplaceBeltrami_eq_of_dirichletForm_eq_semili
       w = ofSmooth u ∧ ∀ x, -laplaceBeltrami I u x = A x * Φ (u x) + C x := by
   have hE2 : (finrank ℝ E : ℝ) < 2 * ((2 : ℝ≥0) : ℝ) := by
     exact_mod_cast (by omega : finrank ℝ E < 2 * 2)
-  obtain ⟨u, hu_cont, hwu⟩ :=
-    exists_continuous_ae_eq_of_dirichletForm_eq (r := 2) le_rfl hE2 hf hw
+  obtain ⟨u, hu_cont, hwu⟩ := exists_continuous_ae_eq_of_dirichletForm_eq (r := 2) le_rfl hE2 hf hw
   have hw' : ∀ ψ : C^∞⟮I, M; ℝ⟯,
       dirichletForm w (ofSmooth ψ) =
         ∫ x, (A x * Φ (u x) + C x) * ψ x ∂riemannianVolume I M := fun ψ ↦ by
@@ -1284,8 +1295,7 @@ omit [I.Boundaryless] [T2Space M] in
 /-- The pairs `(w, f) ∈ H¹(M) × L²(M)` such that `w` weakly solves `Δ⁺w + V w = f` form a closed
 subspace: testing the equation against a smooth `φ` is the vanishing of a continuous linear
 functional of `(w, f)`. -/
-private theorem exists_isClosed_and_mem_iff_dirichletForm_add_eq {V : M → ℝ}
-    (hV : Continuous V) :
+private theorem exists_isClosed_and_mem_iff_dirichletForm_add_eq {V : M → ℝ} (hV : Continuous V) :
     ∃ S : Submodule ℝ (SobolevH1 I M × Lp ℝ 2 (riemannianVolume I M)),
       IsClosed (S : Set (SobolevH1 I M × Lp ℝ 2 (riemannianVolume I M))) ∧
       ∀ q : SobolevH1 I M × Lp ℝ 2 (riemannianVolume I M), q ∈ S ↔

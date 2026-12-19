@@ -125,15 +125,15 @@ theorem norm_mixedDeriv_comp_le {b : CoordinateSpace n × CoordinateSpace n → 
         (α.sublists'.revzip.map fun s => C s.1 t.1 * D s.2 t.2).sum).sum *
         (1 + ‖ξ‖ ^ 2) ^ ((m' + m - β.length) / 2) := by
   -- Composition of `ℂ`-linear maps, viewed as a continuous `ℝ`-bilinear map of norm at most `1`.
-  let B := (ContinuousLinearMap.compL ℂ V W U).bilinearRestrictScalars ℝ
-  have hB : ‖B‖ ≤ 1 := B.opNorm_le_bound₂ zero_le_one fun u v => by
-    simpa [B] using ContinuousLinearMap.opNorm_comp_le u v
+  let B := (ContinuousLinearMap.compL ℂ V W U).bilinearRestrictScalars ℝ ℝ
   have hS := comp_bound_nonneg
     (fun s t => nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hC s t)) (by positivity))
     (fun s t => nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hD s t)) (by positivity)) α β
   refine (B.norm_mixedDeriv_le_of_bilinear hb ha α β (fun s t _ => hC s t)
     (fun s t _ => hD s t)).trans ?_
-  exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hS hB) (by positivity)
+  refine mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hS ?_) (by positivity)
+  exact B.opNorm_le_bound₂ zero_le_one fun u v => by
+    simpa [B] using ContinuousLinearMap.opNorm_comp_le u v
 
 /-- The pointwise composition `(x, ξ) ↦ b(x, ξ) ∘ a(x, ξ)` of symbols of orders `m'` and `m` is a
 symbol of order `m' + m`. For matrix-valued symbols this is the matrix product. -/
@@ -141,7 +141,7 @@ def comp (b : Symbol n W U m') (a : Symbol n V W m) : Symbol n V U (m' + m) wher
   coefficient p := (b.coefficient p).comp (a.coefficient p)
   contDiff_coefficient :=
     -- Composition of `ℂ`-linear maps, viewed as a continuous `ℝ`-bilinear map.
-    (((ContinuousLinearMap.compL ℂ V W U).bilinearRestrictScalars ℝ).isBoundedBilinearMap.contDiff
+    (((ContinuousLinearMap.compL ℂ V W U).bilinearRestrictScalars ℝ ℝ).isBoundedBilinearMap.contDiff
       (n := ∞)).comp (b.contDiff_coefficient.prodMk a.contDiff_coefficient)
   exists_bound K hK α β := by
     choose C hC0 hC using fun s t => b.exists_bound K hK s t

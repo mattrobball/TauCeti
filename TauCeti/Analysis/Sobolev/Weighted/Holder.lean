@@ -105,8 +105,8 @@ theorem MemWeightedLp.bilin [ENNReal.HolderTriple p q r]
     MemWeightedLp (fun x ↦ B (f x) (g x)) r (δ + ε) μ := by
   by_cases hr : r = 0
   · subst r
-    apply memWeightedLp_iff_memLp.2
-    apply memLp_zero_iff_aestronglyMeasurable.2
+    refine memWeightedLp_iff_eLpNorm_lt_top.2
+      ((eLpNorm_exponent_zero ?_).trans_lt ENNReal.zero_lt_top)
     exact (measurable_norm.pow_const _).aestronglyMeasurable.smul
       (B.continuous₂.comp_aestronglyMeasurable₂
         (hf.aestronglyMeasurable h0) (hg.aestronglyMeasurable h0))
@@ -131,8 +131,9 @@ theorem MemWeightedLp.integrable_bilin [ENNReal.HolderConjugate p q]
     (B : F →L[ℝ] G →L[ℝ] H) (h0 : ∀ᵐ x ∂μ, x ≠ 0)
     (hδε : δ + ε = -(Module.finrank ℝ E : ℝ)) :
     Integrable (fun x ↦ B (f x) (g x)) μ := by
-  have hmem := B.memLp_of_bilin 1 (memWeightedLp_iff_memLp.1 hf)
-    (memWeightedLp_iff_memLp.1 hg)
+  have hmem := B.memLp_of_bilin 1
+    ((memWeightedLp_iff_memLp_of_ne_zero (ENNReal.HolderConjugate.ne_zero p q)).1 hf)
+    ((memWeightedLp_iff_memLp_of_ne_zero (ENNReal.HolderConjugate.ne_zero q p)).1 hg)
   apply memLp_one_iff_integrable.1
   exact (memLp_congr_ae (weight_bilin_ae_eq_of_add_eq_neg_finrank
     (p := p) (q := q) (f := f) (g := g) B hδε h0)).1 hmem

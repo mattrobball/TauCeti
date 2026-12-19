@@ -1005,12 +1005,13 @@ private theorem tendsto_setIntegral_mul_inner_toLp_waveDuhamelSolution {ι : Typ
       (𝓝 (∫ t in Set.Icc a b, ϑ t * ∫ x, ⟪χ x, U t x⟫)) := by
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
     hϑ.continuousOn
-  exact tendsto_integral_mul_inner_of_tendsto_eLpNorm_eLpNorm_sub hq hae hlim (χ.coeFn_toLp 2)
-    (χ.memLp _)
-    (MemLp.of_bound hϑ.aestronglyMeasurable M (ae_restrict_of_forall_mem measurableSet_Icc hM))
+  refine tendsto_integral_mul_inner_of_tendsto_eLpNorm_eLpNorm_sub hq hae hlim
+    (χ.coeFn_toLp two_ne_zero) ?_ ?_
     (fun i ↦ (continuousOn_waveDuhamelSolution_of_integrableOn (f i) (g i) ha hb
-      (hG i)).aestronglyMeasurable measurableSet_Icc)
-    fun i ↦ integrableOn_mul_inner_waveDuhamelSolution _ _ ha hb (hG i) hϑ.continuousOn _
+      (hG i)).aestronglyMeasurable measurableSet_Icc) ?_
+  · exact χ.memLp r.conjExponent (ENNReal.HolderConjugate.ne_zero _ r)
+  · exact MemLp.of_bound hϑ.aestronglyMeasurable M (ae_restrict_of_forall_mem measurableSet_Icc hM)
+  · exact fun i ↦ integrableOn_mul_inner_waveDuhamelSolution _ _ ha hb (hG i) hϑ.continuousOn _
 
 /-- On `[a, b] ∋ 0`, the pairings of solutions with forcings integrable on `[a, b]` against
 `ϑ(t) χ(x)`, for continuous `ϑ` vanishing outside `[a, b]`, converge to those of their limit `U` in
@@ -1415,12 +1416,13 @@ theorem hasSum_integral_mul_integral_inner_of_tendsto_sum_setIntegral_Iio_waveSi
   have hconv (χ : 𝓢(E, F)) {ϑ : ℝ → ℂ} (hϑ : Continuous ϑ) (hϑc : HasCompactSupport ϑ) :
       Tendsto (fun s : Finset ι ↦ ∫ t, ϑ t * ⟪χ.toLp 2, ∑ j ∈ s,
         ∫ τ in Set.Iio t, waveSinPropagator F (t - τ) (G j τ)⟫) atTop
-        (𝓝 (∫ t, ϑ t * ∫ x, ⟪χ x, U t x⟫)) :=
-    tendsto_integral_mul_inner_of_tendsto_eLpNorm_eLpNorm_sub hq hae hlim (χ.coeFn_toLp 2)
-      (χ.memLp _) (hϑ.memLp_of_hasCompactSupport hϑc)
-      (fun s ↦ Finset.aestronglyMeasurable_fun_sum s fun j _ ↦ hum j) fun s ↦ by
-        simp_rw [inner_sum, Finset.mul_sum]
-        exact integrable_finsetSum s fun j _ ↦ hi χ hϑ hϑc j
+        (𝓝 (∫ t, ϑ t * ∫ x, ⟪χ x, U t x⟫)) := by
+    refine tendsto_integral_mul_inner_of_tendsto_eLpNorm_eLpNorm_sub hq hae hlim
+      (χ.coeFn_toLp two_ne_zero) ?_ (hϑ.memLp_of_hasCompactSupport hϑc)
+      (fun s ↦ Finset.aestronglyMeasurable_fun_sum s fun j _ ↦ hum j) fun s ↦ ?_
+    · exact χ.memLp r.conjExponent (ENNReal.HolderConjugate.ne_zero _ r)
+    · simp_rw [inner_sum, Finset.mul_sum]
+      exact integrable_finsetSum s fun j _ ↦ hi χ hϑ hϑc j
   -- `HasSum` is by definition the convergence of the partial sums along `atTop`.
   refine ((hconv ψ (hθ'.continuous_deriv le_rfl) hθc.deriv.deriv).sub
     (hconv (Δ ψ) hθ.continuous hθc)).congr fun s ↦ ?_

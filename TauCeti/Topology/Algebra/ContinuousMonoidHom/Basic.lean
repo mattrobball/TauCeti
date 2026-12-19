@@ -93,8 +93,8 @@ theorem _root_.ContinuousMonoidHom.isOfFinOrder_coe
     {A B : Type*} [Monoid A] [TopologicalSpace A] [CommMonoid B] [TopologicalSpace B]
     [ContinuousMul B] (f : A →ₜ* B) : IsOfFinOrder (f : A →* B) ↔ IsOfFinOrder f := by
   rw [(f : A →* B).isOfFinOrder_iff_exists_pow_apply_eq_one]
-  simp only [isOfFinOrder_iff_pow_eq_one, DFunLike.ext_iff, ContinuousMonoidHom.pow_apply,
-    ContinuousMonoidHom.coe_one, Pi.one_apply, MonoidHom.coe_ofClass]
+  simp only [isOfFinOrder_iff_pow_eq_one, DFunLike.ext_iff, pow_apply,
+    FunLike.coe_one, Pi.one_apply, MonoidHom.coe_ofClass]
 
 /-- A continuous character whose underlying homomorphism has finite order has open kernel when
 the target consists of units of a `T₁` commutative integral domain. -/
@@ -270,8 +270,8 @@ theorem _root_.ContinuousMonoidHom.zpow_apply {A E : Type*} [Monoid A] [Topologi
     [CommGroup E] [TopologicalSpace E] [IsTopologicalGroup E] (f : A →ₜ* E) (n : ℤ) (a : A) :
     (f ^ n) a = f a ^ n :=
   map_zpow
-    (⟨⟨fun g : A →ₜ* E ↦ g a, by simp [ContinuousMonoidHom.one_toFun]⟩,
-      fun g h ↦ ContinuousMonoidHom.mul_apply g h a⟩ : (A →ₜ* E) →* E) f n
+    (⟨⟨fun g : A →ₜ* E ↦ g a, one_apply a⟩,
+      fun g h ↦ mul_apply g h a⟩ : (A →ₜ* E) →* E) f n
 
 -- The three definitions below are exposed: downstream, `TopRep.res` objects taken along them have
 -- to be definitionally the ones taken along the bare `Subgroup.subtype`, `Subgroup.inclusion` and

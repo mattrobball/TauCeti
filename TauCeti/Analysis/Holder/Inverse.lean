@@ -126,8 +126,8 @@ theorem ContDiffOn.exists_holderOnWith_iteratedFDerivWithin_clm_inverse
     obtain ⟨K, hK⟩ := ih (by omega)
     let DB := fderivWithin ℝ B t
     -- `Lf (DB x) (A x) v = DB x v ∘ A x` and `Rf (A x) T v = A x ∘ T v`.
-    let Lf := ((ContinuousLinearMap.compL 𝕜 W V W).bilinearRestrictScalars ℝ).precompL P
-    let Rf := ((ContinuousLinearMap.compL 𝕜 W W V).bilinearRestrictScalars ℝ).precompR P
+    let Lf := ((ContinuousLinearMap.compL 𝕜 W V W).bilinearRestrictScalars ℝ ℝ).precompL P
+    let Rf := ((ContinuousLinearMap.compL 𝕜 W W V).bilinearRestrictScalars ℝ ℝ).precompR P
     let Q := fun x ↦ Lf (DB x) (A x)
     have hAj : ContDiffOn ℝ j A t := hA.of_le (by exact_mod_cast (by omega : j ≤ m))
     have hDB : ContDiffOn ℝ j DB t :=
@@ -136,8 +136,12 @@ theorem ContDiffOn.exists_holderOnWith_iteratedFDerivWithin_clm_inverse
       (TauCeti.holderOnWith_iteratedFDerivWithin_succ_iff ht subset_rfl).1 (hBj (j + 1) hj)
     -- The `j`th derivative of `A (DB) A` is Hölder by two bilinear Leibniz estimates.
     obtain ⟨K₁, hK₁⟩ :=
-      Lf.exists_holderOnWith_iteratedFDerivWithin_comp₂_of_convex hDB hAj ht hconv hbdd hα hDBH hK
-    have hQ := Lf.isBoundedBilinearMap.contDiff.comp₂_contDiffOn hDB hAj
+      Lf.exists_holderOnWith_iteratedFDerivWithin_comp₂_of_convex (G := P →L[ℝ] W →L[𝕜] W)
+        hDB hAj ht hconv hbdd hα hDBH hK
+    have hLf := ContinuousLinearMap.isBoundedBilinearMap (𝕜 := ℝ) (E := P →L[ℝ] V →L[𝕜] W)
+      (F := W →L[𝕜] V) (G := P →L[ℝ] W →L[𝕜] W) Lf
+    have hQ := (IsBoundedBilinearMap.contDiff (E := P →L[ℝ] V →L[𝕜] W) (F := W →L[𝕜] V)
+      (G := P →L[ℝ] W →L[𝕜] W) hLf).comp₂_contDiffOn hDB hAj
     obtain ⟨K₂, hK₂⟩ := Rf.exists_holderOnWith_iteratedFDerivWithin_comp₂_of_convex
       (G := P →L[ℝ] W →L[𝕜] V) hAj hQ ht hconv hbdd hα hK hK₁
     -- `DA = -A (DB) A`.

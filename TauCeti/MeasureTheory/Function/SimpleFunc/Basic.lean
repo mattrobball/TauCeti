@@ -116,7 +116,19 @@ theorem memLp_restrict_const_fiber {ε : Type*} [TopologicalSpace ε] [Zero ε] 
   have hp' : 0 < 1 / p.toReal := one_div_pos.2 (ENNReal.toReal_pos hp0 hp)
   rw [ENNReal.mul_lt_top_iff, ENNReal.rpow_lt_top_iff_of_pos hp',
     ENNReal.rpow_eq_zero_iff_of_pos hp'] at hfin
-  rw [MeasureTheory.memLp_iff, heLp q]
+  rcases eq_or_ne q 0 with rfl | hq
+  · -- At `q = 0` membership asks for a support of finite measure, which lies in the fibre.
+    refine memLp_zero_iff.2 ⟨SimpleFunc.aestronglyMeasurable _, ?_⟩
+    have hsupp : (Function.support fun x ↦ ‖(const α c).restrict (u ⁻¹' {c}) x‖ₑ) ⊆
+        u ⁻¹' {c} := fun x hx ↦ by
+      by_contra h
+      exact hx (by simp [restrict_apply _ hsm, h, h0])
+    rcases hfin with ⟨-, hμ⟩ | hc | hμ
+    · exact (measure_mono hsupp).trans_lt hμ
+    · refine (measure_mono (t := (∅ : Set α)) fun x hx ↦ (hx ?_).elim).trans_lt (by simp)
+      by_cases h : u x = c <;> simp [restrict_apply _ hsm, h, h0, hc]
+    · exact (measure_mono hsupp).trans_lt (by simp [hμ])
+  rw [memLp_iff_eLpNorm_of_ne_zero hq, heLp q]
   rcases hfin with ⟨hc, hμ⟩ | hc | hμ
   · exact (eLpNorm_indicator_const_le _ q hs).trans_lt
       (ENNReal.mul_lt_top (by simpa using hc)

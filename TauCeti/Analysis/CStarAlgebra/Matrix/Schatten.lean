@@ -117,7 +117,7 @@ theorem trace_nnrpow_sqrt_star_mul_self [DecidableEq n] {p : ℝ≥0} (hp : 0 < 
       NNReal.coe_ofNat, mul_div_cancel₀ _ two_ne_zero]
   rw [ContinuousLinearMap.coe_coe,
     ContinuousLinearMap.cfc_apply_of_apply_eq_smul (μ := A.singularValues i ^ 2) _ heig, hrpow]
-  simp [Complex.real_smul]
+  simp [inner_smul_right_eq_smul, Complex.real_smul]
 
 /-- Taking the real part of `tr(|x|^p)` gives `∑ᵢ σᵢ(x)^p` for `0 < p`. -/
 theorem re_trace_nnrpow_sqrt_star_mul_self [DecidableEq n] {p : ℝ≥0} (hp : 0 < p)

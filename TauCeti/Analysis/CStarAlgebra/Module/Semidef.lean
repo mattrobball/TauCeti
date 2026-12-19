@@ -80,7 +80,7 @@ instance PosSemidefCStarModule.ofCStarModule {A E : Type*} [NonUnitalSemiring A]
     [CStarModule A E] : PosSemidefCStarModule A E :=
   { toInner := inferInstance, inner_add_right := CStarModule.inner_add_right,
     inner_self_nonneg := CStarModule.inner_self_nonneg,
-    inner_op_smul_right := CStarModule.inner_op_smul_right,
+    inner_op_smul_right := CStarModule.inner_smul_right,
     inner_smul_right_complex := CStarModule.inner_smul_right_complex,
     star_inner := CStarModule.star_inner,
     norm_eq_sqrt_norm_inner_self := CStarModule.norm_eq_sqrt_norm_inner_self }
@@ -95,7 +95,7 @@ abbrev PosSemidefCStarModule.toCStarModule {A E : Type*} [NonUnitalRing A] [Star
       rintro rfl
       have h := PosSemidefCStarModule.inner_add_right (A := A) (x := (0 : E)) (y := 0) (z := 0)
       rw [add_zero] at h; exact add_eq_left.mp h.symm⟩,
-    inner_op_smul_right := PosSemidefCStarModule.inner_op_smul_right,
+    inner_smul_right := PosSemidefCStarModule.inner_op_smul_right,
     inner_smul_right_complex := PosSemidefCStarModule.inner_smul_right_complex,
     star_inner := PosSemidefCStarModule.star_inner,
     norm_eq_sqrt_norm_inner_self := PosSemidefCStarModule.norm_eq_sqrt_norm_inner_self }
@@ -250,7 +250,7 @@ include hf
 theorem map_smul_of_inner_eq (a₀ : A₀) (x : E) : f (a₀ • x) = ι a₀ • f x := by
   apply sub_eq_zero.mp; apply (CStarModule.inner_self (A := A)).mp
   simp only [CStarModule.inner_sub_left, CStarModule.inner_sub_right,
-    CStarModule.inner_op_smul_left, CStarModule.inner_op_smul_right, hf,
+    CStarModule.inner_smul_left, CStarModule.inner_smul_right, hf,
     inner_op_smul_left ι, inner_op_smul_right (ι := ι)]; noncomm_ring
 
 /-- Any map into a definite `CStarModule A F` preserving `inner A` sends `0` to `0`. -/

@@ -54,9 +54,9 @@ inclusion.
   integrable on `(c, ∞)` for any `c : ℝ` when `0 < a`, and for `0 < c` is integrable on `(c, ∞)`
   precisely when `a < 0`, or `a = 0` and `s < -1`.
 * `TauCeti.integrable_exp_neg_mul_abs`: `exp (-(a * |·|))` is integrable when `0 < a`.
-* `TauCeti.memLp_exp_neg_mul_abs`: it lies in every `Lᵖ`.
-* `TauCeti.memLp_exp_neg_mul_Ioi`: the decaying exponential `exp (-a t)` lies in every `Lᵖ` of a
-  right half-line.
+* `TauCeti.memLp_exp_neg_mul_abs`: its `Lᵖ` seminorm is finite for every `p`.
+* `TauCeti.memLp_exp_neg_mul_Ioi`: the decaying exponential `exp (-a t)` has finite `Lᵖ`
+  seminorm for every `p` on a right half-line.
 * `TauCeti.integral_exp_neg_mul_abs`: its integral is `2 / a`.
 * `TauCeti.lintegral_ofReal_mul_exp_neg_mul_abs`: the same evaluation as a lower Lebesgue integral
   of `c * exp (-(a * |·|))`.
@@ -71,9 +71,9 @@ inclusion.
   the polynomial–exponential decay bound `‖g y‖ ≤ C (1 + |y|) ^ R e^{-α |y|}` almost everywhere.
 * `TauCeti.integrable_exp_neg_mul_norm`: `exp (-(a * ‖·‖))` is integrable on a finite-dimensional
   space when `0 < a`.
-* `TauCeti.memLp_exp_neg_mul_norm`: it lies in every `Lᵖ`.
-* `Continuous.memLp_of_isBigO_exp_neg_mul_norm`: so does every continuous function which is
-  `O(exp (-(a * ‖·‖)))` at infinity.
+* `TauCeti.memLp_exp_neg_mul_norm`: its `Lᵖ` seminorm is finite for every `p`.
+* `Continuous.memLp_of_isBigO_exp_neg_mul_norm`: so is that of every continuous function which
+  is `O(exp (-(a * ‖·‖)))` at infinity.
 * `TauCeti.integral_norm_mul_norm_le_mul_exp_neg_mul_norm`: two functions decaying
   exponentially at rates `c₁` and `c₂` about points at distance `‖a‖` overlap, after integration,
   by `O(exp (-(c' ‖a‖)))` for every `0 ≤ c'` with `c' < c₁` and `c' ≤ c₂`, with an explicit
@@ -103,7 +103,8 @@ inclusion.
   integrability and norm bound on `(0, ∞)` for a locally integrable function bounded on a tail.
 * `TauCeti.memLp_exp_mul_mul_of_eventually_eq`,
   `TauCeti.not_memLp_exp_mul_of_eventually_eq_one`: a cutoff `χ` equal to `1` near `-∞` and `0`
-  near `+∞` stays in every `Lᵖ` against a growing exponential, `exp (c s) χ s` for `c > 0`, but
+  near `+∞` has finite `Lᵖ` seminorm for every `p` against a growing exponential,
+  `exp (c s) χ s` for `c > 0`, but
   against a weight `w` bounded below near `-∞` the product `exp (w s) χ s` is in no `Lᵖ` with
   `0 < p < ∞`.
 * `TauCeti.memLp_exp_mul_smul_exp_neg_smul_add_smul`: if `exp (c s - w s)` is bounded and
@@ -238,17 +239,18 @@ theorem integrable_exp_neg_mul_norm {E : Type*} [NormedAddCommGroup E] [NormedSp
   · refine (integrable_fun_norm_addHaar μ (f := fun t ↦ Real.exp (-(a * t)))).mpr ?_
     simpa only [smul_eq_mul] using integrableOn_pow_mul_exp_neg_mul_Ioi _ ha
 
-/-- The radial exponential `exp (-a ‖x‖)` lies in every `Lᵖ` for every additive Haar measure on a
-finite-dimensional real normed space, when `0 < a`: its `p`-th power is the radial exponential
-with rate `p a`. -/
+/-- The radial exponential `exp (-a ‖x‖)` has finite `Lᵖ` seminorm for every `p` and every
+additive Haar measure on a finite-dimensional real normed space, when `0 < a`: its `p`-th power
+is the radial exponential with rate `p a`. For `p ≠ 0` this is membership in `Lᵖ`. -/
 theorem memLp_exp_neg_mul_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
     [μ.IsAddHaarMeasure] {a : ℝ} (ha : 0 < a) (p : ℝ≥0∞) :
-    MemLp (fun x : E ↦ Real.exp (-(a * ‖x‖))) p μ := by
+    eLpNorm (fun x : E ↦ Real.exp (-(a * ‖x‖))) p μ < ∞ := by
   have hm : AEStronglyMeasurable (fun x : E ↦ Real.exp (-(a * ‖x‖))) μ :=
     (by fun_prop : Continuous fun x : E ↦ Real.exp (-(a * ‖x‖))).aestronglyMeasurable
   rcases eq_or_ne p 0 with rfl | hp0
-  · exact memLp_zero_iff_aestronglyMeasurable.2 hm
+  · exact (eLpNorm_exponent_zero hm).trans_lt ENNReal.zero_lt_top
+  refine (memLp_iff_eLpNorm_of_ne_zero hp0).1 ?_
   rcases eq_or_ne p ∞ with rfl | hptop
   · refine memLp_top_of_bound hm 1 (.of_forall fun x ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff, neg_nonpos]
@@ -260,21 +262,22 @@ theorem memLp_exp_neg_mul_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← Real.exp_mul]
     ring_nf
 
-/-- A continuous function which is `O(exp (-a ‖x‖))` at infinity, for some `0 < a`, lies in every
-`Lᵖ` for every additive Haar measure on a finite-dimensional real normed space. -/
+/-- A continuous function which is `O(exp (-a ‖x‖))` at infinity, for some `0 < a`, has finite
+`Lᵖ` seminorm for every `p` and every additive Haar measure on a finite-dimensional real normed
+space. For `p ≠ 0` this is membership in `Lᵖ`. -/
 theorem _root_.Continuous.memLp_of_isBigO_exp_neg_mul_norm {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] [NormedAddCommGroup F] {f : E → F}
     (hf : Continuous f) {a : ℝ} (ha : 0 < a)
     (hdec : f =O[Filter.cocompact E] fun x ↦ Real.exp (-(a * ‖x‖))) (p : ℝ≥0∞) :
-    MemLp f p μ := by
+    eLpNorm f p μ < ∞ := by
   obtain ⟨C, hC⟩ := hdec.bound
   obtain ⟨K, hK⟩ := exists_forall_le_mul_exp_of_eventually_le hf.norm
     (hC.mono fun x hx ↦ by rwa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at hx)
-  refine ((memLp_exp_neg_mul_norm μ ha p).const_mul K).of_le hf.aestronglyMeasurable
-    (.of_forall fun x ↦ (hK x).trans ?_)
-  rw [Real.norm_eq_abs]
-  exact le_abs_self _
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (c := K) hf.aestronglyMeasurable
+    (.of_forall fun x ↦ (hK x).trans_eq ?_) p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_exp_neg_mul_norm μ ha p))
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
 
 section Overlap
 
@@ -439,13 +442,15 @@ theorem integrable_exp_neg_mul_abs {a : ℝ} (ha : 0 < a) :
   simpa only [neg_mul] using MeasureTheory.integrable_comp_abs
     (integrableOn_exp_mul_Ioi (a := -a) (by linarith) 0)
 
-/-- The two-sided exponential lies in every `Lᵖ` space of the line when `0 < a`. -/
+/-- The two-sided exponential has finite `Lᵖ` seminorm on the line for every `p` when `0 < a`.
+For `p ≠ 0` this is membership in `Lᵖ`. -/
 theorem memLp_exp_neg_mul_abs {a : ℝ} (ha : 0 < a) (p : ℝ≥0∞) :
-    MemLp (fun x : ℝ ↦ Real.exp (-(a * |x|))) p := by
+    eLpNorm (fun x : ℝ ↦ Real.exp (-(a * |x|))) p < ∞ := by
   have hm : AEStronglyMeasurable (fun x : ℝ ↦ Real.exp (-(a * |x|))) :=
     (by fun_prop : Continuous fun x : ℝ ↦ Real.exp (-(a * |x|))).aestronglyMeasurable
   rcases eq_or_ne p 0 with rfl | hp0
-  · exact memLp_zero_iff_aestronglyMeasurable.2 hm
+  · exact (eLpNorm_exponent_zero hm).trans_lt ENNReal.zero_lt_top
+  refine (memLp_iff_eLpNorm_of_ne_zero hp0).1 ?_
   rcases eq_or_ne p ∞ with rfl | hptop
   · refine memLp_top_of_bound hm 1 (.of_forall fun x ↦ ?_)
     rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff, neg_nonpos]
@@ -457,14 +462,15 @@ theorem memLp_exp_neg_mul_abs {a : ℝ} (ha : 0 < a) (p : ℝ≥0∞) :
   congr 1
   ring
 
-/-- The decaying exponential `exp (-a t)` lies in every `Lᵖ` space of a right half-line
-`(c, ∞)` when `0 < a`. -/
+/-- The decaying exponential `exp (-a t)` has finite `Lᵖ` seminorm on a right half-line
+`(c, ∞)` for every `p` when `0 < a`. For `p ≠ 0` this is membership in `Lᵖ`. -/
 theorem memLp_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) (c : ℝ) (p : ℝ≥0∞) :
-    MemLp (fun t : ℝ ↦ Real.exp (-a * t)) p (volume.restrict (Ioi c)) := by
+    eLpNorm (fun t : ℝ ↦ Real.exp (-a * t)) p (volume.restrict (Ioi c)) < ∞ := by
   have hm : AEStronglyMeasurable (fun t : ℝ ↦ Real.exp (-a * t)) (volume.restrict (Ioi c)) :=
     (by fun_prop : Continuous fun t : ℝ ↦ Real.exp (-a * t)).aestronglyMeasurable
   rcases eq_or_ne p 0 with rfl | hp0
-  · exact memLp_zero_iff_aestronglyMeasurable.2 hm
+  · exact (eLpNorm_exponent_zero hm).trans_lt ENNReal.zero_lt_top
+  refine (memLp_iff_eLpNorm_of_ne_zero hp0).1 ?_
   rcases eq_or_ne p ∞ with rfl | hptop
   · refine memLp_top_of_bound hm (Real.exp (-a * c)) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -798,12 +804,12 @@ theorem integrableOn_and_norm_integral_exp_neg_mul_mul_pow_smul_le {E : Type*}
 section Cutoff
 
 /-- **A cutoff at `-∞` against a growing exponential.** If the continuous cutoff `χ` is `1` near
-`-∞` and `0` near `+∞`, then `exp (c s) χ s` lies in every `Lᵖ` for every `c > 0`: it vanishes
-near `+∞` and decays like `exp (c s)` at `-∞`, so it is dominated by a multiple of the two-sided
-exponential `exp (-(c |s|))`. -/
+`-∞` and `0` near `+∞`, then `exp (c s) χ s` has finite `Lᵖ` seminorm for every `p` and every
+`c > 0` (for `p ≠ 0`, it lies in `Lᵖ`): it vanishes near `+∞` and decays like `exp (c s)` at
+`-∞`, so it is dominated by a multiple of the two-sided exponential `exp (-(c |s|))`. -/
 theorem memLp_exp_mul_mul_of_eventually_eq {χ : ℝ → ℝ} {c : ℝ} (hc : 0 < c) (hχ : Continuous χ)
     (hbot : ∀ᶠ s in atBot, χ s = 1) (htop : ∀ᶠ s in atTop, χ s = 0) (p : ℝ≥0∞) :
-    MemLp (fun s ↦ Real.exp (c * s) * χ s) p := by
+    eLpNorm (fun s ↦ Real.exp (c * s) * χ s) p < ∞ := by
   obtain ⟨a, ha⟩ := eventually_atTop.1 htop
   obtain ⟨b, hb⟩ := eventually_atBot.1 hbot
   -- The cutoff is bounded: it is constant outside the compact interval `[b, a]`.
@@ -817,9 +823,11 @@ theorem memLp_exp_mul_mul_of_eventually_eq {χ : ℝ → ℝ} {c : ℝ} (hc : 0 
     · rw [ha s hs'.le, abs_zero]
       exact (zero_le_one.trans (le_max_right _ _))
   -- On `(-∞, a]` the growing exponential is at most `exp (2 c |a|)` times `exp (-(c |s|))`.
-  refine (memLp_exp_neg_mul_abs hc p).of_le_mul (c := max K 1 * Real.exp (2 * c * |a|))
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun s ↦ Real.exp (c * s) * χ s)
+    (c := max K 1 * Real.exp (2 * c * |a|))
     ((continuous_const.mul continuous_id).rexp.mul hχ).aestronglyMeasurable
-    (.of_forall fun s ↦ ?_)
+    (.of_forall fun s ↦ ?_) p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_exp_neg_mul_abs hc p))
   rw [Real.norm_of_nonneg (Real.exp_pos _).le, norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le,
     Real.norm_eq_abs, mul_assoc, ← Real.exp_add]
   rcases le_or_gt s a with hs | hs

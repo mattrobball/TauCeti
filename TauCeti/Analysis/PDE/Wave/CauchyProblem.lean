@@ -639,8 +639,10 @@ private theorem aestronglyMeasurable_integral_inner_of_tendsto_sum_waveDuhamelSo
     (ENNReal.HolderConjugate.inv_one_sub_inv' Fact.out).symm
   refine aestronglyMeasurable_integral_inner_of_tendsto_eLpNorm_sub (l := atTop)
     (u := fun s t ↦ ⇑(∑ j ∈ s, waveDuhamelSolution ℂ (f.block j) (g.block j) (G j) t))
-    (U := fun t ↦ ⇑(U t)) (ψ.memLp (1 - r⁻¹)⁻¹ volume) (ae_of_all _ fun t ↦ Lp.memLp (U t))
-    (ae_of_all _ fun t s ↦ (ψ.memLp 2 volume).integrable_inner_of_holderConjugate (Lp.memLp _))
+    (U := fun t ↦ ⇑(U t)) (ψ.memLp (1 - r⁻¹)⁻¹ this.ne_zero volume)
+    (ae_of_all _ fun t ↦ Lp.memLp (U t))
+    (ae_of_all _ fun t s ↦
+      (ψ.memLp 2 two_ne_zero volume).integrable_inner_of_holderConjugate (Lp.memLp _))
     (fun s ↦ ?_) hae
   -- The partial sums are continuous on `[0, T]` with values in `L²`.
   have hc : ContinuousOn (fun t ↦ ∑ j ∈ s, waveDuhamelSolution ℂ (f.block j) (g.block j) (G j) t)
@@ -711,7 +713,8 @@ theorem ae_eq_of_hasSum_setIntegral_smul_inner_of_tendsto_sum_waveDuhamelSolutio
     V =ᵐ[volume.restrict (Set.Icc 0 T)] U := by
   set ρ := volume.restrict (Set.Icc (0 : ℝ) T)
   -- `t ↦ ‖U t‖_r` lies in `L^q`, hence in `L¹`, on `[0, T]`.
-  have hUq : MemLp (fun t ↦ ‖U t‖ₑ) q ρ := memLp_iff.2 (lt_top_iff_ne_top.2 hU)
+  have hUq : MemLp (fun t ↦ ‖U t‖ₑ) q ρ :=
+    (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le hq)).2 hU.lt_top
   have hU1 : IntegrableOn (fun t ↦ ‖U t‖) (Set.Icc 0 T) := by
     have h1 := hUq.mono_exponent hq
     refine (integrable_toReal_of_lintegral_ne_top h1.aestronglyMeasurable.aemeasurable ?_).congr

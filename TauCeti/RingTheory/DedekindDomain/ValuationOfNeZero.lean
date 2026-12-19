@@ -15,17 +15,16 @@ import TauCeti.RingTheory.DedekindDomain.AdicValuation.Transport
 
 Mathlib attaches to a height one prime `v` of a Dedekind domain `R` a homomorphism
 `v.valuationOfNeZero : Kˣ →* Multiplicative ℤ`, the `v`-adic valuation of a unit of the fraction
-field read without the adjoined zero, and relates it to `v.valuation K` in one direction only:
-`valuationOfNeZero_eq` coerces it into `ℤᵐ⁰`. This file supplies the two complements that make it
-usable as a rewriting rule, together with two lemmas transporting it along a compatible pair of
-embeddings of Dedekind domains and their fraction fields.
+field read without the adjoined zero, and relates it to `v.valuation K`: `valuationOfNeZero_eq`
+coerces it into `ℤᵐ⁰`, and `valuationOfNeZero_eq_iff` is the converse.
+This file supplies the `m = 1` case of the latter, together with lemmas transporting the
+valuation along a compatible pair of embeddings of Dedekind domains and their fraction fields.
 
 ## Main results
 
-* `IsDedekindDomain.HeightOneSpectrum.valuationOfNeZero_eq_iff`: the `Multiplicative ℤ`-valued
-  valuation of a unit is determined by the `ℤᵐ⁰`-valued one.
-* `IsDedekindDomain.HeightOneSpectrum.valuationOfNeZero_eq_one_iff`: its `m = 1` case, that a unit
-  has trivial `v`-adic `valuationOfNeZero` exactly when its `v`-adic valuation is `1`.
+* `IsDedekindDomain.HeightOneSpectrum.valuationOfNeZero_eq_one_iff`: the `m = 1` case of
+  Mathlib's `valuationOfNeZero_eq_iff`, that a unit has trivial `v`-adic `valuationOfNeZero`
+  exactly when its `v`-adic valuation is `1`.
 * `IsDedekindDomain.HeightOneSpectrum.exists_valuationOfNeZero_map_eq`: along a pair of compatible
   embeddings `ψ : B →+* C` of Dedekind domains and `φ : L →+* N` of their fraction fields, the
   `w`-adic valuation of `φ u` is the valuation of `u` at the contracted prime raised to a fixed
@@ -51,8 +50,8 @@ consequence, also inherit this repository's Selmer-group development. Keeping th
 
 Michael Stoll's elliptic-curves formalisation
 (`github.com/MichaelStollBayreuth/EllipticCurves`, Apache 2.0, by Michael Stoll) at commit
-`66889eada51a` reaches for a `HeightOneSpectrum.valuationOfNeZero_eq_iff`; no such lemma exists at
-our Mathlib pin, so it is supplied here. `exists_valuationOfNeZero_map_eq` and
+`66889eada51a` reaches for a `HeightOneSpectrum.valuationOfNeZero_eq_iff`; Mathlib now provides
+it. `exists_valuationOfNeZero_map_eq` and
 `dvd_toAdd_valuationOfNeZero_map` are adapted from the same source
 (`EllipticCurves/Mathlib/Basic.lean`).
 -/
@@ -66,17 +65,8 @@ namespace IsDedekindDomain.HeightOneSpectrum
 variable {R : Type*} [CommRing R] [IsDedekindDomain R]
   {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
 
-/-- The `Multiplicative ℤ`-valued valuation of a unit is determined by the `ℤᵐ⁰`-valued one.
-Mathlib carries only the coerced form `valuationOfNeZero_eq`, which this complements. -/
-@[simp]
-theorem valuationOfNeZero_eq_iff (v : HeightOneSpectrum R) (u : Kˣ) (m : Multiplicative ℤ) :
-    v.valuationOfNeZero u = m ↔ v.valuation K u = (m : ℤᵐ⁰) := by
-  rw [← WithZero.coe_inj, valuationOfNeZero_eq]
-
 /-- A unit has trivial `v`-adic `valuationOfNeZero` iff its `v`-adic valuation is `1`, the case
-`m = 1` of `valuationOfNeZero_eq_iff`. -/
--- Deliberately not `@[simp]`: `valuationOfNeZero_eq_iff` carries the annotation, and with both
--- marked `simpNF` rejects this one — "simp can prove this" — since the general form subsumes it.
+`m = 1` of Mathlib's `valuationOfNeZero_eq_iff`. -/
 theorem valuationOfNeZero_eq_one_iff (v : HeightOneSpectrum R) (x : Kˣ) :
     v.valuationOfNeZero x = 1 ↔ v.valuation K x = 1 := by
   simp only [valuationOfNeZero_eq_iff, WithZero.coe_one]

@@ -1056,13 +1056,15 @@ private theorem energyFormH1_eq_split {b : E → Matrix (Fin (n + 1)) (Fin (n + 
           c z * W1p.value u z * W1p.value (φ : W1p volume (unitAnnulus (n := n)) 2) z =
       energyFormH1 b β c u (φ : W1p volume (unitAnnulus (n := n)) 2) := by
   have hfin : volume (unitAnnulus (n := n) : Set E) ≠ ⊤ := volume_unitAnnulus_ne_top
+  have : IsFiniteMeasure (volume.restrict (unitAnnulus (n := n) : Set E)) :=
+    isFiniteMeasure_restrict.2 hfin
   have hcard := card_fin_lt_toReal hqn
   obtain ⟨qs, hpq, S, hsob⟩ :=
     exists_inv_add_inv_eq_and_forall_eLpNorm_value_le_of_measure_ne_top (mu := volume)
       (Omega := unitAnnulus (n := n)) hfin hq2 hcard
   have hdrift := integrable_inner_gradient_mul_value (beta := 0) (d := fun z => ‖β z‖)
     hβ.aestronglyMeasurable hβ.norm (fun z _ => by simp) hpq u
-    (W1p.memLp_value_of_eLpNorm_le (hsob _ φ.property))
+    (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (W1p.memLp_value_of_eLpNorm_le (hsob _ φ.property)))
   have hmass := integrable_mul_mul_value hq2 hqn hcq hu φ
   have hsum : ∫ z in (unitAnnulus (n := n) : Set E),
       (⟪β z, W1p.gradient u z⟫_ℝ + c z * W1p.value u z) *

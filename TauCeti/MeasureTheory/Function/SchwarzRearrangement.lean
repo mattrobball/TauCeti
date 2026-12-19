@@ -620,7 +620,16 @@ does, for every exponent `p ∈ [0, ∞]`. -/
 @[simp]
 theorem memLp_schwarzRearrangement_iff (hf : AEMeasurable f μ) {p : ℝ≥0∞} :
     MemLp (schwarzRearrangement μ f) p μ ↔ MemLp f p μ := by
-  rw [memLp_iff, memLp_iff, eLpNorm_schwarzRearrangement μ hf]
+  rcases eq_or_ne p 0 with rfl | hp0
+  · -- For `p = 0` both sides say that the support has finite measure, by equimeasurability.
+    have hsupp (g : E → ℝ≥0∞) : (Function.support fun x ↦ ‖g x‖ₑ) = {x | 0 < g x} := by
+      ext x
+      simp [pos_iff_ne_zero]
+    rw [memLp_exponent_zero_of_enorm (measurable_schwarzRearrangement μ f).aestronglyMeasurable,
+      memLp_exponent_zero_of_enorm hf.aestronglyMeasurable, hsupp, hsupp,
+      addHaar_setOf_lt_schwarzRearrangement]
+  rw [memLp_iff_eLpNorm_of_ne_zero hp0, memLp_iff_eLpNorm_of_ne_zero hp0,
+    eLpNorm_schwarzRearrangement μ hf]
 
 private theorem lintegral_mul_le_lintegral_schwarzRearrangement_mul_of_measurable
     {f g : E → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) :

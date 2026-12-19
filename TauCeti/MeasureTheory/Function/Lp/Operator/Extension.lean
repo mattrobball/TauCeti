@@ -252,16 +252,17 @@ variable {α β 𝕜 E F : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ 
   [NormedAddCommGroup F] [Module 𝕜 F] [IsBoundedSMul 𝕜 F] {p p' q q' : ℝ≥0∞}
 
 /-- A strong-type bound on `T` puts `T f` in `L^{p'}` whenever `f ∈ Lᵖ ∩ L^q`. -/
-private theorem memLp_apply_strongType (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
+private theorem memLp_apply_strongType [Fact (1 ≤ p')] (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
     (hT : ∀ f : Lp E q μ, MemLp f p μ → eLpNorm (T f) p' ν ≤ C * eLpNorm f p μ)
     (f : memLpSubmodule 𝕜 (E := E) (p := p) (μ := μ) q) :
     MemLp (T (memLpSubmodule.toLp f)) p' ν :=
-  memLp_iff.2 ((hT _ (memLpSubmodule.memLp_toLp f)).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le Fact.out).ne').2
+    ((hT _ (memLpSubmodule.memLp_toLp f)).trans_lt
     (ENNReal.mul_lt_top ENNReal.coe_lt_top (memLpSubmodule.memLp_toLp f).eLpNorm_lt_top))
 
 /-- The strong-type operator on the dense intersection `Lᵖ ∩ L^q`, with values read in
 `L^{p'}`. -/
-def strongTypeOnIntersection (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
+def strongTypeOnIntersection [Fact (1 ≤ p')] (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
     (hT : ∀ f : Lp E q μ, MemLp f p μ → eLpNorm (T f) p' ν ≤ C * eLpNorm f p μ) :
     memLpSubmodule 𝕜 (E := E) (p := p) (μ := μ) q →ₗ[𝕜] Lp F p' ν where
   toFun f := (memLp_apply_strongType T C hT f).toLp (T (memLpSubmodule.toLp f))
@@ -276,7 +277,8 @@ def strongTypeOnIntersection (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥
     rw [map_smul, map_smul]
     exact Lp.coeFn_smul _ _
 
-private theorem strongTypeOnIntersection_apply (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
+private theorem strongTypeOnIntersection_apply [Fact (1 ≤ p')]
+    (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
     (hT : ∀ f : Lp E q μ, MemLp f p μ → eLpNorm (T f) p' ν ≤ C * eLpNorm f p μ)
     (f : memLpSubmodule 𝕜 (E := E) (p := p) (μ := μ) q) :
     strongTypeOnIntersection T C hT f =
@@ -285,7 +287,7 @@ private theorem strongTypeOnIntersection_apply (T : Lp E q μ →ₗ[𝕜] Lp F 
 
 /-- On the intersection, the strong-type map has the same pointwise values almost everywhere
 as the given linear map. -/
-theorem strongTypeOnIntersection_ae (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
+theorem strongTypeOnIntersection_ae [Fact (1 ≤ p')] (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
     (hT : ∀ f : Lp E q μ, MemLp f p μ → eLpNorm (T f) p' ν ≤ C * eLpNorm f p μ)
     (f : memLpSubmodule 𝕜 (E := E) (p := p) (μ := μ) q) :
     (strongTypeOnIntersection T C hT f : β → F) =ᵐ[ν] T (memLpSubmodule.toLp f) := by
@@ -293,7 +295,8 @@ theorem strongTypeOnIntersection_ae (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C :
   exact (memLp_apply_strongType T C hT f).coeFn_toLp
 
 /-- The `Lᵖ → L^{p'}` bound on `Lᵖ ∩ L^q`, expressed in ordinary norms. -/
-theorem norm_strongTypeOnIntersection_le [Fact (1 ≤ p)] (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
+theorem norm_strongTypeOnIntersection_le [Fact (1 ≤ p)] [Fact (1 ≤ p')]
+    (T : Lp E q μ →ₗ[𝕜] Lp F q' ν) (C : ℝ≥0)
     (hT : ∀ f : Lp E q μ, MemLp f p μ → eLpNorm (T f) p' ν ≤ C * eLpNorm f p μ)
     (f : memLpSubmodule 𝕜 (E := E) (p := p) (μ := μ) q) :
     ‖strongTypeOnIntersection T C hT f‖ ≤ C * ‖f‖ := by
@@ -458,7 +461,9 @@ theorem exists_continuousLinearMap_apply_ae_eq_smul_sub [Fact (1 ≤ p)] [Fact (
     exact h₁
   have hjp (u : D) : MemLp (j u).1 p μ := (Lp.memLp u.val).ae_eq (hj₁ u).symm
   have hmem (u : D) : MemLp (fun x => b x • T (j u).1 x - T (j u).2 x) p' μ :=
-    (hB _ _ (hjp u) (hj₂ u)).trans_lt (ENNReal.mul_lt_top (by finiteness) (hjp u))
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p')).ne').2 <|
+      (hB _ _ (hjp u) (hj₂ u)).trans_lt
+        (ENNReal.mul_lt_top (by finiteness) (hjp u).eLpNorm_lt_top)
   set c := memLpSmulSubmodule.smulSub T hmem
   have hc (u : D) : c u =ᵐ[μ] fun x => b x • T (j u).1 x - T (j u).2 x := (hmem u).coeFn_toLp
   have hnorm (u : D) : ‖c u‖ ≤ B * ‖D.subtype u‖ := by
@@ -605,7 +610,8 @@ theorem eLpNorm_le_of_forall_simpleFunc {f : α → E} (hf : MemLp f r μ) (hr :
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hmul.eventually (gt_mem_nhds h.lt_top))
   have hae := hlim (fun n ↦ g (n + N)) (fun n ↦ hg _) (hgf.comp (tendsto_add_atTop_nat N))
   have hSm (n : ℕ) : AEStronglyMeasurable (S (g (n + N))) ν :=
-    MemLp.aestronglyMeasurable (p := q) <| (hS _ (hg _)).trans_lt (hN _ (Nat.le_add_left N n))
+    aestronglyMeasurable_of_eLpNorm_lt_top (p := q) <|
+      (hS _ (hg _)).trans_lt (hN _ (Nat.le_add_left N n))
   -- Fatou's lemma and the bound for the simple functions `gₙ`.
   calc eLpNorm (S f) q ν
       ≤ atTop.liminf fun n ↦ eLpNorm (S (g (n + N))) q ν :=

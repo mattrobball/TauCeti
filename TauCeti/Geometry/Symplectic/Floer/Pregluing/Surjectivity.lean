@@ -121,6 +121,8 @@ theorem exists_tendsto_norm_and_eventually_ae_eq_jet_sub_preglue {ι : Type*} {l
   obtain ⟨hmem, hlim⟩ := eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue p hκ hR
     (hx.of_le one_le_two) (hu.of_le one_le_two) (hv.of_le one_le_two)
     (fun k ↦ (hw k).of_le one_le_two) hwu hdwu hwv hdwv hux hum hvx hvp hwx hwm hwp
+  replace hmem := hmem.mono fun k hk ↦
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 hk
   -- The differences `w_k - w_{R_k}` are `C²` and of period one in `t`.
   have hd (k : ι) : ContDiff ℝ 2 (w k - preglue x u v (R k)) :=
     (hw k).sub (contDiff_preglue hx hu hv)

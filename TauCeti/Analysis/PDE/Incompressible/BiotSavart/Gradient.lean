@@ -233,6 +233,8 @@ theorem IsSolenoidalOn.memLp_weakFDeriv_of_memLp_sub_adjoint {p : ℝ≥0∞} (h
     (hU₂ : MemLp U 2 volume) (hΩ : MemLp (fun x ↦ U x - adjoint (U x)) p volume) :
     MemLp U p volume := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_weakFDeriv_le_eLpNorm_sub_adjoint (E := E) hp hp_top
-  exact (hC hdiv hU hU₂).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hΩ)
+  have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
+  exact (memLp_iff_eLpNorm_of_ne_zero hp0).2 <| (hC hdiv hU hU₂).trans_lt
+    (ENNReal.mul_lt_top ENNReal.coe_lt_top ((memLp_iff_eLpNorm_of_ne_zero hp0).1 hΩ))
 
 end TauCeti

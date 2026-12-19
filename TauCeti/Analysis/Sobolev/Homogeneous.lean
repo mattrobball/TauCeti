@@ -181,8 +181,9 @@ theorem eHomogeneousSobolevNorm_ne_top_iff_memSobolev {s : ℝ} (hs : 0 ≤ s)
   · intro h
     have hmem : MemLp (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) •
         (𝓕 f : Lp F 2 (volume : Measure E)) ξ) 2 volume := by
-      refine (((Lp.memLp (𝓕 f)).norm.add (memLp_iff.2 h.lt_top).norm).const_mul
-        (2 ^ (s / 2))).mono (hg.1.continuous.aestronglyMeasurable.smul
+      refine (((Lp.memLp (𝓕 f)).norm.add
+        ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h.lt_top).norm).const_mul
+          (2 ^ (s / 2))).mono (hg.1.continuous.aestronglyMeasurable.smul
           (Lp.aestronglyMeasurable _)) (.of_forall fun ξ ↦ ?_)
       have hw := Real.one_add_sq_rpow_le_two_rpow_mul_one_add_mul_abs_rpow ‖ξ‖
         (by linarith [two_le_pi] : 1 ≤ 2 * π) hs
@@ -349,7 +350,7 @@ theorem eNorm_sqrtNegLaplacianFourierToLp (f : 𝓢(E, F)) :
     ‖sqrtNegLaplacianFourierToLp f‖ₑ = Lp.eHomogeneousSobolevNorm (f.toLp 2) 1 := by
   rw [Lp.eNorm_def, Lp.eHomogeneousSobolevNorm_def, f.toLp_fourier_eq]
   refine eLpNorm_congr_ae ?_
-  filter_upwards [f.coeFn_sqrtNegLaplacianFourierToLp, (𝓕 f).coeFn_toLp 2] with ξ hξ hF
+  filter_upwards [f.coeFn_sqrtNegLaplacianFourierToLp, (𝓕 f).coeFn_toLp two_ne_zero] with ξ hξ hF
   rw [hξ, hF, Real.rpow_one, sqrtNegLaplacianSymbol_apply]
 
 /-- For a Schwartz map, the squared `L²` norm of `D f̂` is the sum of the squared `L²` norms of
@@ -360,8 +361,9 @@ theorem norm_sqrtNegLaplacianFourierToLp_sq {ι : Type*} [Fintype ι]
   let d (i : ι) : Lp F 2 (volume : Measure E) := (∂_{b i} f).toLp 2
   have hd (i : ι) : ∂_{b i} ((f.toLp 2 : Lp F 2 (volume : Measure E)) :
       𝓢'(E, F)) = d i :=
-    lineDerivOp_toTemperedDistribution_eq_of_contDiff (f.smooth 1)
-      (f.coeFn_toLp 2) ((∂_{b i} f).coeFn_toLp 2)
+    have h1 := f.coeFn_toLp (p := 2) two_ne_zero volume
+    have h2 := (∂_{b i} f).coeFn_toLp (p := 2) two_ne_zero volume
+    lineDerivOp_toTemperedDistribution_eq_of_contDiff (f.smooth 1) h1 h2
   have hs : Lp.eHomogeneousSobolevNorm (f.toLp 2) 1 ^ 2 = ∑ i, ‖d i‖ₑ ^ 2 := by
     apply Lp.eHomogeneousSobolevNorm_one_sq b
     exact hd

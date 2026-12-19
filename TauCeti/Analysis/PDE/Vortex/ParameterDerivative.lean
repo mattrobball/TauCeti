@@ -696,6 +696,7 @@ theorem exists_inclusionLp_ae_eq_of_sobolevGaugeFixedOperator_eq_neg_add_add {k 
     (K := K₂ * (‖fderiv ℝ (fun p ↦ fderiv ℝ a p v) p₀ w‖₊ +
       ‖fderiv ℝ a p₀ v‖₊ * ‖fderiv ℝ a p₀ w‖₊)) (by positivity)
     (by simpa only [ENNReal.coe_mul, ENNReal.coe_add] using hy) hg
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   -- The three terms as a sum over `Fin 3`.
   obtain ⟨u, hu, hun⟩ := exists_inclusionLp_ae_eq_of_sobolevGaugeFixedOperator_eq_neg_sum hx hK₁
     hK₁b hC hCb hax
@@ -809,6 +810,7 @@ theorem exists_inclusionLp_ae_eq_orthogonalRightInverse_and_norm_le {k m : ℕ}
   -- the weighted elliptic estimate applies.
   obtain ⟨hQm, hQn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul (by positivity) hQ
     (eLpNorm_le_of_forall_inclusionLp_ae_eq (Nat.cast_nonneg k) hw)
+  replace hQm := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hQm
   obtain ⟨u, hu, hun⟩ := hK₁b f _
     ((Lp.memLp f).mono_measure (Measure.restrict_coe_opens_top _).ge)
     ((Lp.memLp _).mono_measure (Measure.restrict_coe_opens_top _).ge) (fun η hη hηc ↦ by
@@ -863,6 +865,7 @@ theorem exists_inclusionLp_ae_eq_orthogonalKerProjection_and_norm_le {k m : ℕ}
   -- `π e` is a weak solution of `L_x Y = 0` with weighted `L²` norm at most `L ‖exp(c φ) e‖₂`.
   obtain ⟨hπm, hπn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul ENNReal.toReal_nonneg hπ
     (ENNReal.ofReal_toReal he.eLpNorm_lt_top.ne).ge
+  replace hπm := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hπm
   obtain ⟨u, hu, hun⟩ := hK₁b (0 : Lp (EuclideanSpace ℝ (Fin 4)) 2 μ⊤) _
     ((Lp.memLp _).mono_measure (Measure.restrict_coe_opens_top _).ge)
     ((Lp.memLp _).mono_measure (Measure.restrict_coe_opens_top _).ge) (fun η hη hηc ↦ by
@@ -1007,6 +1010,7 @@ theorem exists_forall_norm_exp_mul_smul_fderiv_orthogonalRightInverse_le_of_fora
   obtain ⟨hym, hyn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul
     (K := K₂ * ‖fderiv ℝ a p₀ v‖₊) (by positivity)
     (by simpa only [ENNReal.coe_mul] using hK₂ x D hx hbound hsol hframe hD hD₀ hax ha v f) hf
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   obtain ⟨u, hu, hun⟩ := hK₃b x hx hxb (a p₀) hax ![fderiv ℝ a p₀ v] ![β] ![M]
     (Fin.forall_fin_one.2 hb) (Fin.forall_fin_one.2 hβ) (Fin.forall_fin_one.2 hβb) ![Q f] _ ![u₀]
     (Fin.forall_fin_one.2 hu₀) (by
@@ -1084,6 +1088,7 @@ theorem exists_forall_norm_exp_mul_smul_fderiv_orthogonalKerProjection_le_of_for
   obtain ⟨hym, hyn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul
     (K := K₂ * ‖fderiv ℝ a p₀ v‖₊) (by positivity)
     (by simpa only [ENNReal.coe_mul] using hK₂ x D hx hbound hsol hframe hD hD₀ hax ha v e) he'
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   obtain ⟨u, hu, hun⟩ := hK₃b x hx hxb (a p₀) hax ![fderiv ℝ a p₀ v] ![β] ![M]
     (Fin.forall_fin_one.2 hb) (Fin.forall_fin_one.2 hβ) (Fin.forall_fin_one.2 hβb) ![π e] _ ![u₀]
     (Fin.forall_fin_one.2 hu₀) (by

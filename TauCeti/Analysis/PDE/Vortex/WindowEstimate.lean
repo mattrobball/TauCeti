@@ -650,6 +650,7 @@ theorem exists_forall_norm_exp_mul_smul_adjoint_apply_le_mul_norm_of_forall_mem_
   obtain ⟨hm, hn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul (by positivity)
     (hK₀ x D hx hsol hframe hD hDr Q hweak horth g)
     (eLpNorm_le_of_forall_inclusionLp_ae_eq (Nat.cast_nonneg k) hv)
+  replace hm := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hm
   obtain ⟨u, hu, hun⟩ := hK₁b x hx hxb _ g (Lp.memLp _) (Lp.memLp g)
     (fun w hw hwc ↦ integral_inner_adjoint_apply_gaugeFixedOperator_eq hx.continuous hweak hg
       (hw.of_le (by exact_mod_cast le_top)) hwc) hm v hv

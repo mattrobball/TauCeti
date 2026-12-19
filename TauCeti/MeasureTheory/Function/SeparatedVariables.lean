@@ -121,7 +121,29 @@ theorem MeasureTheory.MemLp.smul_comp_consEquivL_symm {n : ℕ} {p : ℝ≥0∞}
     (hg : MemLp g p volume) (hh : MemLp h p volume) :
     MemLp (fun y => g ((EuclideanSpace.consEquivL ℝ n).symm y).2 •
       h ((EuclideanSpace.consEquivL ℝ n).symm y).1) p volume := by
-  rw [memLp_iff, EuclideanSpace.eLpNorm_smul_comp_consEquivL_symm hg.aestronglyMeasurable
+  rcases eq_or_ne p 0 with rfl | hp
+  · -- At `p = 0`, the support of `(x, t) ↦ g(x) • h(t)` is the product of the supports.
+    have hmp : MeasurePreserving (fun y => ((EuclideanSpace.consEquivL ℝ n).symm y).swap) volume
+        ((volume : Measure (EuclideanSpace ℝ (Fin n))).prod (volume : Measure ℝ)) := by
+      have he : MeasurePreserving
+          (EuclideanSpace.consEquivL ℝ n).toHomeomorph.toMeasurableEquiv volume volume :=
+        EuclideanSpace.measurePreserving_consEquivL n
+      have he' := he.symm
+      rw [Measure.volume_eq_prod] at he'
+      exact Measure.measurePreserving_swap.comp he'
+    have hG : MemLp (fun z : EuclideanSpace ℝ (Fin n) × ℝ => g z.1 • h z.2) 0
+        (volume.prod volume) := by
+      refine memLp_zero_iff.2 ⟨hg.aestronglyMeasurable.comp_fst.smul
+        hh.aestronglyMeasurable.comp_snd, ?_⟩
+      have hs : (Function.support fun z : EuclideanSpace ℝ (Fin n) × ℝ => ‖g z.1 • h z.2‖ₑ) =
+          (Function.support fun x => ‖g x‖ₑ) ×ˢ Function.support fun t => ‖h t‖ₑ := by
+        ext z
+        simp [eNorm_smul]
+      rw [hs, Measure.prod_prod]
+      exact ENNReal.mul_lt_top (memLp_zero_iff.1 hg).2 (memLp_zero_iff.1 hh).2
+    exact hG.comp_measurePreserving hmp
+  rw [memLp_iff_eLpNorm_of_ne_zero hp,
+    EuclideanSpace.eLpNorm_smul_comp_consEquivL_symm hg.aestronglyMeasurable
     hh.aestronglyMeasurable]
   exact ENNReal.mul_lt_top hh.eLpNorm_lt_top hg.eLpNorm_lt_top
 

@@ -380,7 +380,7 @@ noncomputable abbrev cstarModuleOfDense (hι : DenseRange ι) :
   { toInner := Completion.toInner, inner_add_right := inner_add_right_completion hι _ _ _,
     inner_self_nonneg := inner_self_nonneg_completion hι _,
     inner_self := inner_self_eq_zero_completion hι,
-    inner_op_smul_right := inner_extAction_right hι _ _ _,
+    inner_smul_right := inner_extAction_right hι _ _ _,
     inner_smul_right_complex := inner_smul_right_complex_completion hι _ _ _,
     star_inner := star_inner_completion hι,
     norm_eq_sqrt_norm_inner_self := norm_eq_sqrt_norm_inner_self_completion hι }
@@ -491,7 +491,7 @@ noncomputable instance instCStarModule {A E : Type*} [NonUnitalCStarAlgebra A] [
     inner_add_right := inner_add_right_completion (ι := .id ℂ A) denseRange_id _ _ _,
     inner_self_nonneg := inner_self_nonneg_completion (ι := .id ℂ A) denseRange_id _,
     inner_self := inner_self_eq_zero_completion (ι := .id ℂ A) denseRange_id,
-    inner_op_smul_right := inner_op_smul_right_completion (ι := .id ℂ A) denseRange_id _ _ _,
+    inner_smul_right := inner_op_smul_right_completion (ι := .id ℂ A) denseRange_id _ _ _,
     inner_smul_right_complex :=
       inner_smul_right_complex_completion (ι := .id ℂ A) denseRange_id _ _ _,
     star_inner := star_inner_completion (ι := .id ℂ A) denseRange_id,

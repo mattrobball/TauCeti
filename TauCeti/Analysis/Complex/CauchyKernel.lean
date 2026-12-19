@@ -82,7 +82,9 @@ theorem memLp_truncatedCauchyKernel {q : ENNReal} (hq : q < 2) (R : ℝ) :
   have hm : AEStronglyMeasurable (fun z : ℂ ↦ z⁻¹)
       (volume.restrict (closedBall 0 R)) := measurable_id.inv.aestronglyMeasurable
   rcases eq_or_ne q 0 with rfl | hq0
-  · exact memLp_zero_iff_aestronglyMeasurable.2 hm
+  · have : IsFiniteMeasure (volume.restrict (closedBall (0 : ℂ) R)) :=
+      isFiniteMeasure_restrict.2 measure_closedBall_lt_top.ne
+    exact memLp_zero_iff.2 ⟨hm, measure_lt_top _ _⟩
   have hqt : q ≠ ⊤ := ne_top_of_lt hq
   have hqreal : q.toReal < 2 := by
     exact_mod_cast (ENNReal.toReal_lt_toReal hqt (by simp)).2 hq

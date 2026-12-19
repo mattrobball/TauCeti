@@ -92,9 +92,12 @@ def weightedELpNorm (v : E → F) (p : ℝ≥0∞) (δ : ℝ) (μ : Measure E) :
   eLpNorm (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ
 
 /-- Membership in the Bartnik weighted space `Lᵖ_δ` for `μ`: the function
-`x ↦ ‖x‖ ^ (-δ - n / p) • v x` is in `Lᵖ(μ)`, where `n` is the dimension of `E`. -/
+`x ↦ ‖x‖ ^ (-δ - n / p) • v x` has finite `Lᵖ` seminorm `eLpNorm`, where `n` is the dimension
+of `E`. For `p ≠ 0` this is membership of that function in `Lᵖ(μ)`
+(`TauCeti.memWeightedLp_iff_memLp_of_ne_zero`); for `p = 0` it is almost everywhere strong
+measurability of that function. -/
 def MemWeightedLp (v : E → F) (p : ℝ≥0∞) (δ : ℝ) (μ : Measure E) : Prop :=
-  MemLp (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ
+  eLpNorm (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ < ∞
 
 /-- The weighted norm unfolds to the `Lᵖ` seminorm of the weighted function. -/
 theorem weightedELpNorm_def (v : E → F) (p : ℝ≥0∞) (δ : ℝ) (μ : Measure E) :
@@ -102,25 +105,32 @@ theorem weightedELpNorm_def (v : E → F) (p : ℝ≥0∞) (δ : ℝ) (μ : Meas
       eLpNorm (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ :=
   (rfl)
 
-/-- Membership in `Lᵖ_δ` unfolds to `Lᵖ` membership of the weighted function. -/
-theorem memWeightedLp_iff_memLp {v : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E} :
+/-- Membership in `Lᵖ_δ` unfolds to finiteness of the `Lᵖ` seminorm of the weighted
+function. -/
+theorem memWeightedLp_iff_eLpNorm_lt_top {v : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E} :
     MemWeightedLp v p δ μ ↔
-      MemLp (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ :=
+      eLpNorm (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ < ∞ :=
   Iff.rfl
 
 theorem memWeightedLp_iff {v : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E} :
     MemWeightedLp v p δ μ ↔ weightedELpNorm v p δ μ < ∞ := by
-  rw [memWeightedLp_iff_memLp, memLp_iff, weightedELpNorm_def]
+  rw [memWeightedLp_iff_eLpNorm_lt_top, weightedELpNorm_def]
+
+/-- For `p ≠ 0`, membership in `Lᵖ_δ` is `Lᵖ` membership of the weighted function. -/
+theorem memWeightedLp_iff_memLp_of_ne_zero {v : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E}
+    (hp : p ≠ 0) : MemWeightedLp v p δ μ ↔
+      MemLp (fun x => ‖x‖ ^ (-δ - Module.finrank ℝ E * p⁻¹.toReal) • v x) p μ := by
+  rw [memWeightedLp_iff_eLpNorm_lt_top, memLp_iff_eLpNorm_of_ne_zero hp]
 
 /-- At the weight `δ = -n / p` the weight is identically `1`: `Lᵖ_δ` is plain `Lᵖ`. -/
 theorem weightedELpNorm_neg_finrank_mul (v : E → F) (p : ℝ≥0∞) (μ : Measure E) :
     weightedELpNorm v p (-(Module.finrank ℝ E * p⁻¹.toReal)) μ = eLpNorm v p μ := by
   simp [weightedELpNorm_def]
 
-/-- At the weight `δ = -n / p` membership in `Lᵖ_δ` is membership in `Lᵖ`. -/
+/-- At the weight `δ = -n / p` membership in `Lᵖ_δ` is finiteness of the `Lᵖ` seminorm. -/
 theorem memWeightedLp_neg_finrank_mul_iff {v : E → F} {p : ℝ≥0∞} {μ : Measure E} :
-    MemWeightedLp v p (-(Module.finrank ℝ E * p⁻¹.toReal)) μ ↔ MemLp v p μ := by
-  simp [memWeightedLp_iff_memLp]
+    MemWeightedLp v p (-(Module.finrank ℝ E * p⁻¹.toReal)) μ ↔ eLpNorm v p μ < ∞ := by
+  rw [memWeightedLp_iff, weightedELpNorm_neg_finrank_mul]
 
 /-- The triangle inequality for the weighted norm, for `1 ≤ p`. -/
 theorem weightedELpNorm_add_le (v w : E → F) {p : ℝ≥0∞} (hp : 1 ≤ p) (δ : ℝ) (μ : Measure E) :
@@ -145,9 +155,9 @@ theorem weightedELpNorm_mono_measure (v : E → F) (p : ℝ≥0∞) (δ : ℝ) {
 theorem MemWeightedLp.add {v w : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E}
     (hv : MemWeightedLp v p δ μ) (hw : MemWeightedLp w p δ μ) :
     MemWeightedLp (v + w) p δ μ := by
-  rw [memWeightedLp_iff_memLp] at hv hw ⊢
+  rw [memWeightedLp_iff_eLpNorm_lt_top] at hv hw ⊢
   simp only [Pi.add_apply, smul_add]
-  exact hv.add hw
+  exact eLpNorm_add_lt_top hv hw
 
 theorem MemWeightedLp.const_smul {v : E → F} {p : ℝ≥0∞} {δ : ℝ} {μ : Measure E}
     (hv : MemWeightedLp v p δ μ) (c : ℝ) : MemWeightedLp (c • v) p δ μ := by
@@ -195,7 +205,7 @@ theorem MemWeightedLp.aestronglyMeasurable [OpensMeasurableSpace E]
   set a := -δ - Module.finrank ℝ E * p⁻¹.toReal
   have hmeas : AEStronglyMeasurable (fun x : E => ‖x‖ ^ (-a)) μ :=
     (by fun_prop : Measurable fun x : E => ‖x‖ ^ (-a)).aestronglyMeasurable
-  refine (hmeas.smul (memWeightedLp_iff_memLp.1 hv).aestronglyMeasurable).congr ?_
+  refine (hmeas.smul (aestronglyMeasurable_of_eLpNorm_lt_top hv)).congr ?_
   filter_upwards [h0] with x hx
   simp only [Pi.smul_apply']
   rw [smul_smul, ← Real.rpow_add (norm_pos_iff.2 hx), neg_add_cancel, Real.rpow_zero, one_smul]
@@ -207,11 +217,12 @@ theorem MemWeightedLp.of_le_mul {G : Type*} [NormedAddCommGroup G] [NormedSpace 
     (hw : MemWeightedLp w p δ μ) (hv : AEStronglyMeasurable v μ)
     (hvw : ∀ᵐ x ∂μ, ‖v x‖ ≤ c * ‖w x‖) : MemWeightedLp v p δ μ := by
   set a := -δ - Module.finrank ℝ E * p⁻¹.toReal
-  rw [memWeightedLp_iff_memLp] at hw ⊢
-  refine hw.of_le_mul (c := c)
-    ((by fun_prop : Measurable fun x : E => ‖x‖ ^ a).aestronglyMeasurable.smul hv) ?_
+  rw [memWeightedLp_iff_eLpNorm_lt_top] at hw ⊢
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (c := c)
+    ((by fun_prop : Measurable fun x : E => ‖x‖ ^ a).aestronglyMeasurable.smul hv) ?_ p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hw)
   filter_upwards [hvw] with x hx
-  rw [norm_smul, norm_smul, mul_left_comm]
+  rw [Pi.smul_apply', norm_smul, norm_smul, mul_left_comm]
   exact mul_le_mul_of_nonneg_left hx (norm_nonneg _)
 
 /-- On an exterior `{x | R < ‖x‖}` with `R > 0`, the weighted spaces decrease as the weight
@@ -220,7 +231,7 @@ theorem MemWeightedLp.mono_weight {v : E → F} {p : ℝ≥0∞} {δ δ' R : ℝ
     (hR : 0 < R) (hδ : δ ≤ δ') (hv : MemWeightedLp v p δ (μ.restrict (closedBall 0 R)ᶜ)) :
     MemWeightedLp v p δ' (μ.restrict (closedBall 0 R)ᶜ) := by
   set n := (Module.finrank ℝ E : ℝ) * p⁻¹.toReal
-  rw [memWeightedLp_iff_memLp] at hv ⊢
+  rw [memWeightedLp_iff_eLpNorm_lt_top] at hv ⊢
   have hmem := ae_restrict_compl_closedBall_lt_norm μ R
   have heq : (fun x : E => ‖x‖ ^ (-δ' - n) • v x) =ᵐ[μ.restrict (closedBall (0 : E) R)ᶜ]
       fun x => ‖x‖ ^ (δ - δ') • ‖x‖ ^ (-δ - n) • v x := by
@@ -230,8 +241,9 @@ theorem MemWeightedLp.mono_weight {v : E → F} {p : ℝ≥0∞} {δ δ' R : ℝ
   have hmeas : AEStronglyMeasurable (fun x : E => ‖x‖ ^ (-δ' - n) • v x)
       (μ.restrict (closedBall (0 : E) R)ᶜ) :=
     ((by fun_prop : Measurable fun x : E => ‖x‖ ^ (δ - δ')).aestronglyMeasurable.smul
-      hv.aestronglyMeasurable).congr heq.symm
-  refine hv.of_le_mul (c := R ^ (δ - δ')) hmeas ?_
+      (aestronglyMeasurable_of_eLpNorm_lt_top hv)).congr heq.symm
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (c := R ^ (δ - δ')) hmeas ?_ p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv)
   filter_upwards [heq, hmem] with x hx hxR
   rw [hx, norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
   exact mul_le_mul_of_nonneg_right
@@ -245,7 +257,7 @@ theorem memWeightedLp_top_of_isBigO {μ : Measure E} {v : E → F} {t R : ℝ} (
     (hO : v =O[𝓟 (closedBall 0 R)ᶜ] fun x => ‖x‖ ^ (-t)) :
     MemWeightedLp v ∞ (-t) (μ.restrict (closedBall 0 R)ᶜ) := by
   obtain ⟨c, hc⟩ := isBigO_principal.1 hO
-  rw [memWeightedLp_iff_memLp]
+  rw [memWeightedLp_iff_memLp_of_ne_zero ENNReal.top_ne_zero]
   simp only [ENNReal.inv_top, ENNReal.toReal_zero, mul_zero, sub_zero, neg_neg]
   refine memLp_top_of_bound
     ((by fun_prop : Measurable fun x : E => ‖x‖ ^ t).aestronglyMeasurable.smul hv) c ?_
@@ -291,7 +303,8 @@ theorem memWeightedLp_norm_rpow_compl_closedBall_iff [Nontrivial E] {p : ℝ≥0
     (hp : p ≠ ∞) {t δ R : ℝ} (hR : 0 < R) :
     MemWeightedLp (fun x : E => ‖x‖ ^ (-t)) p δ (μ.restrict (closedBall 0 R)ᶜ) ↔ -t < δ := by
   have hp' : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [memWeightedLp_iff_memLp, memLp_congr_ae (weight_smul_norm_rpow_ae_eq μ hR.le p t δ),
+  rw [memWeightedLp_iff_memLp_of_ne_zero hp0,
+    memLp_congr_ae (weight_smul_norm_rpow_ae_eq μ hR.le p t δ),
     memLp_norm_rpow_compl_closedBall_iff hR hp0 hp, weight_exponent_mul hp'.ne', sub_lt_iff_lt_add,
     neg_add_cancel, neg_lt_zero, mul_pos_iff_of_pos_right hp']
   constructor <;> intro h <;> linarith
@@ -362,8 +375,10 @@ theorem memWeightedLp_of_isBigO {v : E → F} {p : ℝ≥0∞} {t δ R : ℝ} (h
   obtain ⟨c, hc⟩ := isBigO_principal.1 hO
   have hmodel : MemWeightedLp (fun x : E => ‖x‖ ^ (-t)) p δ (μ.restrict (closedBall 0 R)ᶜ) := by
     rcases eq_or_ne p 0 with rfl | hp0
-    · exact memWeightedLp_iff_memLp.2 (memLp_zero_iff_aestronglyMeasurable.2
-        (by fun_prop : Measurable fun x : E => _).aestronglyMeasurable)
+    · refine memWeightedLp_iff_eLpNorm_lt_top.2
+        ((eLpNorm_exponent_zero ?_).trans_lt ENNReal.zero_lt_top)
+      exact (by fun_prop : Measurable fun x : E =>
+        ‖x‖ ^ (-δ - Module.finrank ℝ E * (0 : ℝ≥0∞)⁻¹.toReal) • ‖x‖ ^ (-t)).aestronglyMeasurable
     rw [memWeightedLp_iff, weightedELpNorm_norm_rpow_compl_closedBall hp0 hp hR hδ]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
   refine hmodel.of_le_mul (c := c) hv ?_
@@ -434,12 +449,15 @@ theorem of_le (h : MemWeightedSobolev v k p δ U μ) {j : ℕ} (hj : j ≤ k) :
 theorem memWeightedLp (h : MemWeightedSobolev v k p δ U μ) :
     MemWeightedLp v p δ (μ.restrict U) := by
   have h0 := h.memWeightedLp_iteratedFDerivWithin (Nat.zero_le k)
-  rw [Nat.cast_zero, sub_zero, memWeightedLp_iff_memLp] at h0
-  rw [memWeightedLp_iff_memLp]
+  rw [Nat.cast_zero, sub_zero, memWeightedLp_iff_eLpNorm_lt_top] at h0
+  rw [memWeightedLp_iff_eLpNorm_lt_top]
   -- Evaluating a `0`-multilinear map is a continuous linear map, sending `D⁰ v x` to `v x`.
-  have hcomp := h0.continuousLinearMap_comp
-    (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F)
-  convert hcomp using 1
+  have hcomp := (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F).continuous
+      |>.comp_aestronglyMeasurable (aestronglyMeasurable_of_eLpNorm_lt_top h0))
+    (.of_forall fun x => ContinuousLinearMap.le_opNorm _ _) p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top h0)
+  convert hcomp using 2
   funext x
   rw [LinearIsometryEquiv.coe_coe'', map_smul,
     continuousMultilinearCurryFin0_apply, iteratedFDerivWithin_zero_apply]

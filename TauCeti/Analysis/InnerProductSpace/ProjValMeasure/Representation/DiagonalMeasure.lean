@@ -121,8 +121,8 @@ theorem integral_representationDiagMeasure (ξ : H) (f : C(K, ℂ)) :
     ∫ x, f x ∂(representationDiagMeasure π ξ) = ⟪ξ, π f ξ⟫_ℂ := by
   let φ : C(K, ℂ) →ₗ[ℂ] ℂ :=
     { toFun f := ⟪ξ, π f ξ⟫_ℂ
-      map_add' f g := by simp
-      map_smul' c f := by simp }
+      map_add' f g := by simp [inner_add_right]
+      map_smul' c f := by simp [inner_smul_right] }
   exact (φ.apply_eq_integral_of_forall_realToRCLike
     (fun g => (ofReal_integral_representationDiagMeasure π ξ g).symm) f).symm
 

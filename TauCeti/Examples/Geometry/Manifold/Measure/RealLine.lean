@@ -29,7 +29,7 @@ seen as a manifold over itself.
   `TauCeti.RealLineMeasureCheck.eLpNorm_le_eLpNorm_sinMeasure`,
   `TauCeti.RealLineMeasureCheck.eLpNorm_sinMeasure_le`).
 * **Local versus global `Lᵖ`.** The constant `1` is locally `Lᵖ` for every `p`, but for
-  `0 < p < ∞` it is not in `Lᵖ(eˣ dx)`, since `∫ eˣ dx = ∞`
+  `p < ∞` it is not in `Lᵖ(eˣ dx)`, since `∫ eˣ dx = ∞`
   (`TauCeti.RealLineMeasureCheck.not_memLp_one_expMeasure`); at `p = ∞` it is, with
   `‖1‖_{L^∞} = 1` (`TauCeti.RealLineMeasureCheck.eLpNorm_one_top_expMeasure`).
 * **A singular power.** For finite `p`, `|x|^{-1/2}` is locally `Lᵖ` exactly when `p < 2`
@@ -142,10 +142,10 @@ theorem expMeasure_univ : expMeasure univ = ∞ := by
 theorem memLpLocM_one {p : ℝ≥0∞} : MemLpLocM 𝓘(ℝ, ℝ) p (fun _ : ℝ ↦ (1 : ℝ)) :=
   memLpLocM_const 1
 
-/-- For `0 < p < ∞`, the constant `1` is not in `Lᵖ(eˣ dx)`. -/
-theorem not_memLp_one_expMeasure {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞) :
+/-- For `p < ∞`, the constant `1` is not in `Lᵖ(eˣ dx)`. -/
+theorem not_memLp_one_expMeasure {p : ℝ≥0∞} (hp : p ≠ ∞) :
     ¬ MemLp (fun _ : ℝ ↦ (1 : ℝ)) p expMeasure := by
-  rw [memLp_const_iff hp0 hp, expMeasure_univ]
+  rw [memLp_const_iff hp, expMeasure_univ]
   simp
 
 /-- The `L^∞(eˣ dx)` norm of the constant `1` is `1`. -/

@@ -777,6 +777,7 @@ theorem exists_forall_norm_exp_mul_softMinDist_smul_fderiv_orthogonalRightInvers
     (eLpNorm_exp_mul_softMinDist_smul_le_of_le hframe hD
       (by simpa only [ENNReal.coe_mul] using hK₂ x D hx hbound hsol hframe hD hax ha v f))
     (eLpNorm_le_of_forall_inclusionLp_ae_eq (Nat.cast_nonneg k) hw)
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   obtain ⟨u, hu, hun⟩ := exists_inclusionLp_ae_eq_of_sobolevGaugeFixedOperator_eq_neg_sum
     (φ := softMinDist 1 D.toFinset) hx.continuous hK₁ (hK₁b D.toFinset x hx hxb) hC hCb hax
     (b := ![fderiv ℝ a p₀ v]) (β := ![β]) (M := ![M]) (Fin.forall_fin_one.2 hb)
@@ -861,6 +862,7 @@ theorem exists_forall_norm_exp_mul_softMinDist_smul_fderiv_orthogonalKerProjecti
     (eLpNorm_exp_mul_softMinDist_smul_le_of_le hframe hD
       (by simpa only [ENNReal.coe_mul] using hK₂ x D hx hbound hsol hframe hD hax ha v e))
     (ENNReal.ofReal_toReal he.eLpNorm_lt_top.ne).ge
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   obtain ⟨u, hu, hun⟩ := exists_inclusionLp_ae_eq_of_sobolevGaugeFixedOperator_eq_neg_sum
     (φ := softMinDist 1 D.toFinset) hx.continuous hK₁ (hK₁b D.toFinset x hx hxb) hC hCb hax
     (b := ![fderiv ℝ a p₀ v]) (β := ![β]) (M := ![M]) (Fin.forall_fin_one.2 hb)

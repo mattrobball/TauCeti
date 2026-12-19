@@ -191,7 +191,12 @@ and `Dᵏ u ∈ Lᵖ`, then `Dᵏ(u (r • ·)) ∈ Lᵖ` for every `r ≠ 0`. -
 theorem iteratedFDeriv_comp_smul {u : E → F} {k : ℕ} (hu : ContDiff ℝ k u) {r : ℝ} (hr : r ≠ 0)
     {p : ℝ≥0∞} (hm : MemLp (iteratedFDeriv ℝ k u) p μ) :
     MemLp (iteratedFDeriv ℝ k fun y => u (r • y)) p μ := by
-  rw [memLp_iff, Measure.eLpNorm_iteratedFDeriv_comp_smul μ hu hr p]
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_iff.1 hm)
+  have hiter : (iteratedFDeriv ℝ k fun y => u (r • y)) =
+      r ^ k • fun x => iteratedFDeriv ℝ k u (r • x) := by
+    rw [iteratedFDeriv_comp_const_smul r hu, Pi.smul_def]
+  rw [hiter]
+  refine MemLp.const_smul (MemLp.comp_of_map ?_ (measurable_const_smul r).aemeasurable) _
+  rw [Measure.map_addHaar_smul (μ := μ) hr]
+  exact hm.smul_measure ENNReal.ofReal_ne_top
 
 end MeasureTheory.MemLp

@@ -33,7 +33,8 @@ theorem equicontinuousOn_of_hasWeakFDerivOn_eLpNorm_le
     {B : ℝ≥0}
     (hB : ∀ i, eLpNorm (D i) p (volume.restrict Ω) ≤ B) : EquicontinuousOn u Ω := by
   have hu (i : ι) : MemWkpLoc p Ω 1 (u i) := by
-    have hi : MemLp (D i) p (volume.restrict Ω) := (hB i).trans_lt ENNReal.coe_lt_top
+    have hi : MemLp (D i) p (volume.restrict Ω) :=
+      (memLp_iff_eLpNorm_of_pos (zero_lt_two.trans hp)).2 ((hB i).trans_lt ENNReal.coe_lt_top)
     refine memWkpLoc_succ_iff_of_isOpen.2 ⟨(hc i).memLpLoc, D i, hD i, memWkpLoc_zero_iff.2 ?_⟩
     exact memLpLoc_iff.2 fun Q hQ _ ↦ hi.mono_measure (Measure.restrict_mono hQ le_rfl)
   obtain ⟨C, hC, hMorrey⟩ := MemWkpLoc.exists_dist_preciseRepresentative_le (F := F) hp

@@ -80,10 +80,21 @@ theorem eLpNorm_le_eLpNormWkp : eLpNorm f p (volume.restrict U) ≤ eLpNormWkp p
   | zero => exact le_rfl
   | succ k => exact le_self_add
 
-/-- A function of finite `W^{k,p}` norm is `Lᵖ` on the set. -/
+/-- A function of finite `W^{k,p}` norm has finite `Lᵖ` seminorm on the set (so it is `Lᵖ` on
+the set for `p ≠ 0`). -/
 theorem memLp_of_eLpNormWkp_ne_top (hf : eLpNormWkp p U k f ≠ ∞) :
-    MemLp f p (volume.restrict U) :=
-  memLp_iff.2 (eLpNorm_le_eLpNormWkp.trans_lt (lt_top_iff_ne_top.2 hf))
+    eLpNorm f p (volume.restrict U) < ∞ :=
+  eLpNorm_le_eLpNormWkp.trans_lt (lt_top_iff_ne_top.2 hf)
+
+omit [NormedSpace ℝ F] in
+/-- A function of finite `Lᵖ` seminorm on `U` is locally `Lᵖ` on `U`: compact subsets of `ℂ` have
+finite measure, which covers the exponent `p = 0`. -/
+private theorem memLpLoc_of_eLpNorm_lt_top (hf : eLpNorm f p (volume.restrict U) < ∞) :
+    MemLpLoc p U f := by
+  refine memLpLoc_iff.2 fun K hKU hK => ?_
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+  exact memLp_iff_eLpNorm_of_isFiniteMeasure.2
+    ((eLpNorm_mono_measure _ (Measure.restrict_mono hKU le_rfl)).trans_lt hf)
 
 /-- A function of zero `W^{k,p}` norm vanishes almost everywhere on the set. -/
 theorem ae_eq_zero_of_eLpNormWkp_eq_zero (hp : p ≠ 0) (hf : eLpNormWkp p U k f = 0) :
@@ -200,10 +211,11 @@ theorem le_add_mul_eLpNormWkp_succ_of_forall_hasWeakFDerivOn {a b c : ℝ≥0∞
 /-- A function of finite `W^{k,p}` norm lies in the local Sobolev class `W^{k,p}_loc`. -/
 theorem memWkpLoc_of_eLpNormWkp_ne_top (hf : eLpNormWkp p U k f ≠ ∞) : MemWkpLoc p U k f := by
   induction k generalizing F with
-  | zero => exact memWkpLoc_zero_iff.2 (memLp_of_eLpNormWkp_ne_top hf).memLpLoc
+  | zero => exact memWkpLoc_zero_iff.2 (memLpLoc_of_eLpNorm_lt_top (memLp_of_eLpNormWkp_ne_top hf))
   | succ k ih =>
     obtain ⟨D, hD, hDk⟩ := exists_hasWeakFDerivOn_of_eLpNormWkp_succ_ne_top hf
-    exact memWkpLoc_succ_iff.2 ⟨(memLp_of_eLpNormWkp_ne_top hf).memLpLoc, D, hD, ih hDk⟩
+    exact memWkpLoc_succ_iff.2
+      ⟨memLpLoc_of_eLpNorm_lt_top (memLp_of_eLpNormWkp_ne_top hf), D, hD, ih hDk⟩
 
 /-- On an open set, a finite successor-order norm is realized by a weak derivative of finite norm
 of the previous order. -/
@@ -254,8 +266,10 @@ theorem MemWkpLoc.memLpLoc_of_forall_exists_eLpNorm_le {Ω : Opens ℂ} {r t : �
   obtain ⟨W, hKW, hWΩ, hWc⟩ := Opens.exists_between_and_isCompact_closure hK hKΩ
   have hKc : closure K = K := hK.isClosed.closure_eq
   obtain ⟨C, hC⟩ := hest (W := W) (by rwa [hKc]) (by rwa [hKc])
-  exact memLp_iff.2 ((hC f).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
-    (lt_top_iff_ne_top.2 (hf.eLpNormWkp_ne_top_of_closure_subset hWc hWΩ))))
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+  exact memLp_iff_eLpNorm_of_isFiniteMeasure.2 ((hC f).trans_lt
+    (ENNReal.mul_lt_top ENNReal.coe_lt_top
+      (lt_top_iff_ne_top.2 (hf.eLpNormWkp_ne_top_of_closure_subset hWc hWΩ))))
 
 /-- The zero function has zero `W^{k,p}` norm. -/
 @[simp]

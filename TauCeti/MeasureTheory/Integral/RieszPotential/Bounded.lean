@@ -503,6 +503,7 @@ theorem memLp_rieszPotential_restrict_of_le {Ω : Set E} (hb : Bornology.IsBound
       (p = 1 ∧ q = ∞ ∧ (finrank ℝ E : ℝ) ≤ α))
     {f : E → F} (hf : MemLp f p (μ.restrict Ω)) :
     MemLp (rieszPotential (μ.restrict Ω) α f) q (μ.restrict Ω) :=
+  (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le (hp.trans hpq))).2 <|
   (eLpNorm_rieszPotential_restrict_le_of_le hb hp hpq hα f).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
 
@@ -512,6 +513,7 @@ theorem memLp_rieszPotential_restrict {Ω : Set E} (hb : Bornology.IsBounded Ω)
     {α : ℝ} (hα : 0 < α) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemLp f p (μ.restrict Ω)) :
     MemLp (rieszPotential (μ.restrict Ω) α f) p (μ.restrict Ω) :=
+  (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le hp)).2 <|
   (eLpNorm_rieszPotential_restrict_le hb hα hp f).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
 
@@ -804,17 +806,29 @@ theorem exists_memLp_rieszPotential_restrict_eq_top [Nontrivial E] {Ω : Set E} 
     (hx : x ∈ interior Ω) {p : ℝ≥0∞} {α : ℝ}
     (hα : α < (finrank ℝ E : ℝ) * p.toReal⁻¹) :
     ∃ f : E → ℝ, MemLp f p (μ.restrict Ω) ∧ rieszPotential (μ.restrict Ω) α f x = ∞ := by
-  by_cases hp_ext : p = 0 ∨ p = ∞
-  · have hα0 : α < 0 := by rcases hp_ext with rfl | rfl <;> simpa using hα
-    refine ⟨fun _ => 1, ?_, ?_⟩
-    · rcases hp_ext with rfl | rfl
-      · exact memLp_zero_iff_aestronglyMeasurable.2 aestronglyMeasurable_const
-      · exact memLp_top_const 1
-    · simpa [rieszPotential_def] using
-        setLIntegral_enorm_sub_rpow_eq_top_of_mem_interior (mu := μ)
-          (s := α - finrank ℝ E) (by linarith) hx
-  obtain ⟨hp0, hp_top⟩ := not_or.1 hp_ext
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hx)
+  rcases eq_or_ne p 0 with rfl | hp0
+  · -- At `p = 0` take the indicator of a ball around `x` inside `Ω`.
+    have hα0 : α < 0 := by simpa using hα
+    refine ⟨(ball x r).indicator fun _ => (1 : ℝ), ?_, top_unique ?_⟩
+    · refine memLp_zero_iff.2 ⟨aestronglyMeasurable_const.indicator measurableSet_ball, ?_⟩
+      refine (measure_mono (Function.support_subset_iff'.2
+        fun y (hy : y ∉ ball x r) => by simp [hy])).trans_lt
+        ((Measure.restrict_apply_le _ _).trans_lt measure_ball_lt_top)
+    · have hdiv : ∫⁻ y in ball x r, ‖x - y‖ₑ ^ (α - finrank ℝ E) ∂μ = ∞ :=
+        setLIntegral_enorm_sub_rpow_eq_top_of_mem_interior (by linarith)
+          (by rw [isOpen_ball.interior_eq]; exact mem_ball_self hr)
+      rw [← hdiv, rieszPotential_def]
+      refine (lintegral_mono_ae ?_).trans (lintegral_mono_set hball)
+      filter_upwards [ae_restrict_mem measurableSet_ball] with y hy
+      simp [indicator_of_mem hy]
+  by_cases hp_top : p = ∞
+  · subst hp_top
+    have hα0 : α < 0 := by simpa using hα
+    refine ⟨fun _ => 1, memLp_top_const 1, ?_⟩
+    simpa [rieszPotential_def] using
+      setLIntegral_enorm_sub_rpow_eq_top_of_mem_interior (mu := μ)
+        (s := α - finrank ℝ E) (by linarith) hx
   have hp_pos : 0 < p.toReal := ENNReal.toReal_pos hp0 hp_top
   have hs : -(finrank ℝ E : ℝ) < -α * p.toReal := by
     have : α * p.toReal < finrank ℝ E := by

@@ -44,7 +44,7 @@ greatest polygon below `a`, and the envelope is monotone on admissible sequences
 * `TauCeti.ConvexSeq.coe_inf`, `TauCeti.ConvexSeq.coe_iInf`: infima are envelopes of pointwise
   infima.
 * `ConditionallyCompleteLattice TauCeti.ConvexSeq`: nonempty sets have least upper bounds
-  (`isLUB_csSup`) and nonempty sets bounded below have greatest lower bounds (`isGLB_csInf`).
+  (`sSup`) and sets bounded below have greatest lower bounds (`sInf`).
 * `TauCeti.ConvexSeq.sInf_empty`: the infimum of the empty set is the empty polygon.
 * `TauCeti.ConvexSeq.isGreatest_envelope`: for admissible `a`, the envelope of `a` is the
   greatest polygon below `a`.
@@ -285,20 +285,38 @@ private theorem coe_le_iInf_apply (hR : R ∈ lowerBounds S) (n : ℕ) :
   · simp
   · exact le_ciInf fun P => hR P.property n
 
+/-- Nonempty sets of polygons have the pointwise supremum as least upper bound. -/
+theorem isLUB_sSup_of_nonempty (S : Set ConvexSeq) (hS : S.Nonempty) :
+    IsLUB S (sSup S) := by
+  have := hS.to_subtype
+  exact ⟨fun P hP n => le_ciSup (f := fun P : S => (P : ConvexSeq) n) (OrderTop.bddAbove _)
+    ⟨P, hP⟩, fun Q hQ n => ciSup_le fun P => hQ P.property n⟩
+
+/-- Sets of polygons bounded below have the envelope of the pointwise infimum as greatest lower
+bound. -/
+theorem isGLB_sInf_of_bddBelow (S : Set ConvexSeq) (hS : BddBelow S) :
+    IsGLB S (sInf S) := by
+  obtain ⟨R, hR⟩ := hS
+  have ha : IsAdmissible fun n => ⨅ P : S, (P : ConvexSeq) n :=
+    R.isConvexSeq.isAdmissible.mono (coe_le_iInf_apply hR)
+  refine ⟨fun P hP n => (lowerConvexEnvelope_le ha n).trans ?_,
+    fun Q hQ => le_envelope (coe_le_iInf_apply hQ)⟩
+  exact ciInf_le ⟨R n, forall_mem_range.mpr fun P => hR P.property n⟩ (⟨P, hP⟩ : S)
+
 /-- Nonempty sets of polygons have the pointwise supremum as least upper bound, and sets bounded
 below have the envelope of the pointwise infimum as greatest lower bound. -/
 noncomputable instance : ConditionallyCompleteLattice ConvexSeq where
-  isLUB_csSup S hS _ := by
-    have := hS.to_subtype
-    exact ⟨fun P hP n => le_ciSup (f := fun P : S => (P : ConvexSeq) n) (OrderTop.bddAbove _)
-      ⟨P, hP⟩, fun Q hQ n => ciSup_le fun P => hQ P.property n⟩
-  isGLB_csInf S _ hS := by
-    obtain ⟨R, hR⟩ := hS
-    have ha : IsAdmissible fun n => ⨅ P : S, (P : ConvexSeq) n :=
-      R.isConvexSeq.isAdmissible.mono (coe_le_iInf_apply hR)
-    refine ⟨fun P hP n => (lowerConvexEnvelope_le ha n).trans ?_,
-      fun Q hQ => le_envelope (coe_le_iInf_apply hQ)⟩
-    exact ciInf_le ⟨R n, forall_mem_range.mpr fun P => hR P.property n⟩ (⟨P, hP⟩ : S)
+  isLUB_sSup_of_isLUB S a h := by
+    obtain rfl | hS := S.eq_empty_or_nonempty
+    · exact absurd (isLUB_empty_iff.1 h) (not_isBot a)
+    · exact isLUB_sSup_of_nonempty S hS
+  isGLB_sInf_of_isGLB S a h := by
+    obtain rfl | - := S.eq_empty_or_nonempty
+    · rw [ConvexSeq.sInf_empty, isGLB_empty_iff]
+      exact isTop_top
+    · exact isGLB_sInf_of_bddBelow S h.bddBelow
+  exists_isLUB_of_nonempty_bddAbove S hS _ := ⟨_, isLUB_sSup_of_nonempty S hS⟩
+  exists_isGLB_of_nonempty_bddBelow S _ hS := ⟨_, isGLB_sInf_of_bddBelow S hS⟩
 
 end ConvexSeq
 

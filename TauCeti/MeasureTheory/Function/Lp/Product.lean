@@ -99,7 +99,30 @@ theorem MemLp.op_fst_snd {op : E → F → G} (hop : Continuous op.uncurry)
     (hf : MemLp f p μ) (hg : MemLp g p ν) :
     MemLp (fun z : α × β => op (f z.1) (g z.2)) p (μ.prod ν) := by
   obtain ⟨C, hC⟩ := hop_norm
-  rw [memLp_iff]
+  rcases eq_or_ne p 0 with rfl | hp0
+  · -- For `p = 0` the support of `op (f x) (g y)` lies in the product of the supports.
+    by_cases hν : SFinite ν
+    swap
+    · rw [Measure.prod_eq_zero_of_not_sfinite hν]
+      exact memLp_measure_zero
+    rw [memLp_exponent_zero_of_enorm
+      (hop.comp_aestronglyMeasurable₂ hf.aestronglyMeasurable.comp_fst
+        hg.aestronglyMeasurable.comp_snd)]
+    have hf0 := (memLp_exponent_zero_of_enorm hf.aestronglyMeasurable).1 hf
+    have hg0 := (memLp_exponent_zero_of_enorm hg.aestronglyMeasurable).1 hg
+    refine (measure_mono (t := (Function.support fun x ↦ ‖f x‖ₑ) ×ˢ
+      (Function.support fun y ↦ ‖g y‖ₑ)) fun z hz => ?_).trans_lt ?_
+    · simp only [Set.mem_prod, Function.mem_support, ← ofReal_norm, ne_eq,
+        ENNReal.ofReal_eq_zero, not_le] at hz ⊢
+      have h0 := hz.trans_le (hC (f z.1) (g z.2))
+      refine ⟨?_, ?_⟩ <;> by_contra! h
+      · rw [le_antisymm h (norm_nonneg _)] at h0
+        simp at h0
+      · rw [le_antisymm h (norm_nonneg _)] at h0
+        simp at h0
+    · rw [Measure.prod_prod]
+      exact ENNReal.mul_lt_top hf0 hg0
+  rw [memLp_iff_eLpNorm_of_ne_zero hp0]
   refine (eLpNorm_op_fst_snd_le hop C.toNNReal (fun a b => (hC a b).trans ?_)
     hf.aestronglyMeasurable hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.eLpNorm_lt_top)

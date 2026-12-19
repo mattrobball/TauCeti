@@ -56,24 +56,25 @@ variable {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRin
 
 private noncomputable def rightLift (a : A) (ξ : H) : (A ⊗[ℂ] H) →ₗ[ℂ] ℂ :=
   TensorProduct.lift <| LinearMap.mk₂ ℂ (fun b η => ⟪ξ, φ (star a * b) η⟫_ℂ)
-    (fun _ _ _ => by simp [mul_add]) (fun _ _ _ => by simp [mul_smul_comm])
-    (fun _ _ _ => by simp) (fun _ _ _ => by simp)
+    (fun _ _ _ => by simp [mul_add, inner_add_right])
+    (fun _ _ _ => by simp [mul_smul_comm, inner_smul_right])
+    (fun _ _ _ => by simp [inner_add_right]) (fun _ _ _ => by simp [inner_smul_right])
 
 private theorem rightLift_add_left (a₁ a₂ : A) (ξ : H) :
     rightLift φ (a₁ + a₂) ξ = rightLift φ a₁ ξ + rightLift φ a₂ ξ :=
-  TensorProduct.ext' fun _ _ => by simp [rightLift, add_mul]
+  TensorProduct.ext' fun _ _ => by simp [rightLift, add_mul, inner_add_right]
 
 private theorem rightLift_smul_left (c : ℂ) (a : A) (ξ : H) :
     rightLift φ (c • a) ξ = star c • rightLift φ a ξ :=
-  TensorProduct.ext' fun _ _ => by simp [rightLift, smul_mul_assoc]
+  TensorProduct.ext' fun _ _ => by simp [rightLift, smul_mul_assoc, inner_smul_right]
 
 private theorem rightLift_add_right (a : A) (ξ₁ ξ₂ : H) :
     rightLift φ a (ξ₁ + ξ₂) = rightLift φ a ξ₁ + rightLift φ a ξ₂ :=
-  TensorProduct.ext' fun _ _ => by simp [rightLift]
+  TensorProduct.ext' fun _ _ => by simp [rightLift, inner_add_left]
 
 private theorem rightLift_smul_right (c : ℂ) (a : A) (ξ : H) :
     rightLift φ a (c • ξ) = star c • rightLift φ a ξ :=
-  TensorProduct.ext' fun _ _ => by simp [rightLift, mul_comm]
+  TensorProduct.ext' fun _ _ => by simp [rightLift, mul_comm, inner_smul_left]
 
 private noncomputable def leftLift (y : A ⊗[ℂ] H) : (A ⊗[ℂ] H) →ₗ[ℂ] ℂ :=
   TensorProduct.lift <| LinearMap.mk₂ ℂ (fun a ξ => star (rightLift φ a ξ y))
@@ -255,10 +256,10 @@ private theorem norm_leftMulPreStinespring_sum_le {n : ℕ} (c : A) (a : Fin n �
         (∑ i, ∑ j, ⟪ξ i, φ (star (a i) * a j) (ξ j)⟫_ℂ).re := by
       simpa [← Complex.ofReal_pow] using congrArg Complex.re (φ.norm_toPreStinespring_sum_sq a ξ)
     rw [hx]
-    simp [M₂, ← Complex.coe_smul, -Complex.ofReal_pow, Finset.mul_sum]
+    simp [M₂, ← Complex.coe_smul, -Complex.ofReal_pow, Finset.mul_sum, inner_smul_right]
   have hsub : (∑ i, ∑ j, ⟪ξ i, (M₂ - M₁).map φ i j (ξ j)⟫_ℂ).re =
       (∑ i, ∑ j, ⟪ξ i, φ (M₂ i j) (ξ j)⟫_ℂ).re - (∑ i, ∑ j, ⟪ξ i, φ (M₁ i j) (ξ j)⟫_ℂ).re := by
-    simp [Finset.sum_sub_distrib]
+    simp [Finset.sum_sub_distrib, inner_sub_right]
   linarith
 
 /-- Left multiplication by `c : A` on `φ.PreStinespring`, bounded in operator norm by `‖c‖`. -/
@@ -327,7 +328,10 @@ theorem stinespringHom_toStinespring (a b : A) (ξ : H) :
     ContinuousLinearMap.completion_apply_coe, leftMulPreStinespring_tmul]
 
 private noncomputable def diagFunctional (ξ : H) : A →P[ℂ] ℂ where
-  toLinearMap := { toFun a := ⟪ξ, φ a ξ⟫_ℂ, map_add' _ _ := by simp, map_smul' _ _ := by simp }
+  toLinearMap :=
+    { toFun a := ⟪ξ, φ a ξ⟫_ℂ
+      map_add' _ _ := by simp [inner_add_right]
+      map_smul' _ _ := by simp [inner_smul_right] }
   cont := by
     have hc : Continuous fun a : A => φ.toContinuousLinearMap a ξ := by fun_prop
     simpa only [toContinuousLinearMap_apply] using continuous_const.inner hc

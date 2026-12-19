@@ -664,7 +664,8 @@ private theorem eLpNorm_smul_sub_le_of_sharpMaximalFunction_le {F : Type*} [Norm
           eLpNorm f (ENNReal.ofReal p) volume := by
   have hTmem (u : Lp E 2 (volume : Measure (ι → ℝ))) (hu : MemLp u (ENNReal.ofReal p) volume) :
       MemLp (T u) (ENNReal.ofReal p) volume :=
-    (hTp u).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hu.eLpNorm_lt_top)
+    (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.2 (zero_lt_one.trans hp))).2 <|
+      (hTp u).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hu.eLpNorm_lt_top)
   calc eLpNorm (fun y => b y • T f y - T g y) (ENNReal.ofReal p) volume
       ≤ feffermanSteinConst (Fintype.card ι) p * c *
           maximalFunctionConst (Fintype.card ι) (p / q) ^ (1 / p) *

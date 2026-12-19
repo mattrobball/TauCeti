@@ -259,6 +259,7 @@ theorem eLpNorm_convolution_le (hf : AEStronglyMeasurable f μ) (hg : AEStrongly
 bilinear map `L` of an integrable `f` and `g ∈ Lᵖ` lies in `Lᵖ`. -/
 theorem Integrable.memLp_convolution {p : ℝ≥0∞} (hf : Integrable f μ) (hg : MemLp g p μ)
     (hp : 1 ≤ p) : MemLp (f ⋆[L, μ] g) p μ :=
+  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 <|
   (eLpNorm_convolution_le L hf.aestronglyMeasurable hg.aestronglyMeasurable hp).trans_lt
     (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top
       (memLp_one_iff_integrable.2 hf).eLpNorm_lt_top) hg.eLpNorm_lt_top)
@@ -434,7 +435,14 @@ variable {𝕜 E E' F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGrou
 `1/p + 1/r = 1 + 1/q`, the convolution along a continuous bilinear map `L` of `f ∈ Lᵖ` and
 `g ∈ Lʳ` lies in `Lᵠ`. -/
 theorem MemLp.memLp_convolution [NormedSpace ℝ F] (hf : MemLp f p μ) (hg : MemLp g r μ)
-    (hp : 1 ≤ p) (hr : 1 ≤ r) (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) : MemLp (f ⋆[L, μ] g) q μ :=
+    (hp : 1 ≤ p) (hr : 1 ≤ r) (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) : MemLp (f ⋆[L, μ] g) q μ := by
+  have hq : q ≠ 0 := by
+    rintro rfl
+    have : p⁻¹ + r⁻¹ ≠ ∞ := ENNReal.add_ne_top.2
+      ⟨ENNReal.inv_ne_top.2 (zero_lt_one.trans_le hp).ne',
+        ENNReal.inv_ne_top.2 (zero_lt_one.trans_le hr).ne'⟩
+    simp [hpqr] at this
+  exact (memLp_iff_eLpNorm_of_ne_zero hq).2 <|
   (eLpNorm_convolution_le_of_inv_add_inv_eq L hp hr hpqr hf.aestronglyMeasurable
     hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hf.eLpNorm_lt_top) hg.eLpNorm_lt_top)

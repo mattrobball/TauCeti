@@ -90,12 +90,20 @@ theorem tendsto_eLpNorm_sum_endTail_sub [(𝓝[S] x₀).IsCountablyGenerated] {p
       Real.exp (w s) * |χ i s| * ‖A x s - A₀ x i‖ ≤ C * Real.exp (-(ε * |s|))) :
     Tendsto (fun x ↦ eLpNorm ((fun s ↦ ∑ i, endTail w (χ i) ι (A x) (u x i) s) -
       fun s ↦ ∑ i, endTail w (χ i) ι (A x₀) (u x₀ i) s) p volume) (𝓝[S] x₀) (𝓝 0) := by
+  rcases eq_or_ne p 0 with rfl | hp0
+  · -- At `p = 0` the seminorm of an almost everywhere strongly measurable function vanishes.
+    refine tendsto_const_nhds.congr' (eventually_mem_nhdsWithin.mono fun x hx ↦ ?_)
+    dsimp only
+    rw [eLpNorm_exponent_zero]
+    exact ((continuous_finsetSum _ fun i _ ↦ continuous_endTail hw (hχ i) (hA x hx) _).sub
+      (continuous_finsetSum _ fun i _ ↦
+        continuous_endTail hw (hχ i) (hA x₀ hx₀) _)).aestronglyMeasurable
   -- The free variables are bounded by `B` near `x₀`, so the bound of `norm_endTail_le`, summed
   -- over the ends, dominates the end tails there.
   set g : ℝ → ℝ := fun s ↦ ∑ i, (Real.exp (w s) * |deriv (χ i) s| * ‖ι‖ +
     |C| * Real.exp (-(ε * |s|)))
-  have hg : MemLp g p := memLp_finsetSum _ fun i _ ↦
-    memLp_endTail_bound (ι := ι) (C := |C|) hw (hχ i) (hχ' i) hε p
+  have hg : MemLp g p := memLp_finsetSum _ fun i _ ↦ (memLp_iff_eLpNorm_of_ne_zero hp0).2
+    (memLp_endTail_bound (ι := ι) (C := |C|) hw (hχ i) (hχ' i) hε p)
   have hg0 (s : ℝ) : 0 ≤ g s := Finset.sum_nonneg fun i _ ↦ by positivity
   set B : ℝ := ∑ i, (‖u x₀ i‖ + 1)
   have hB (i : κ) : ‖u x₀ i‖ + 1 ≤ B :=
@@ -112,7 +120,6 @@ theorem tendsto_eLpNorm_sum_endTail_sub [(𝓝[S] x₀).IsCountablyGenerated] {p
   have hnear : ∀ᶠ x in 𝓝[S] x₀, x ∈ S ∧ ∀ i, ‖u x i‖ ≤ B :=
     eventually_mem_nhdsWithin.and (eventually_all.2 fun i ↦
       ((hu i).norm.eventually_lt_const (lt_add_one _)).mono fun x hx ↦ hx.le.trans (hB i))
-  have hB0 : 0 ≤ B := Finset.sum_nonneg fun i _ ↦ by positivity
   refine tendsto_eLpNorm_sub_of_ae_tendsto (C := NNReal.mk (2 * B) (by positivity)) hp
     (eventually_mem_nhdsWithin.mono fun x hx ↦ (continuous_finsetSum _ fun i _ ↦
       continuous_endTail hw (hχ i) (hA x hx) _).aestronglyMeasurable) hg

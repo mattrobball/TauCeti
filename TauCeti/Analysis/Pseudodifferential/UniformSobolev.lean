@@ -101,7 +101,7 @@ private theorem norm_toBesselPotentialSpaceCLM_quantizeUniformCLM_le_of_besselCo
     ← quantizeUniformCLM_besselConjugate_fourierMultiplierCLM ha s u, coe_quantizeUniformCLM,
     ← ENNReal.toReal_ofReal hC0, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono
-    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (v.memLp 2).eLpNorm_ne_top) (hC v)
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (v.memLp 2 two_ne_zero).eLpNorm_ne_top) (hC v)
 
 end BesselNorm
 
@@ -128,7 +128,7 @@ theorem hasSobolevExtension_quantizeUniformCLM_zero {b : Symbol n V W m}
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, BesselPotentialSpace.toLpₗᵢ_apply,
     SchwartzMap.toLp_toBesselPotentialSpaceCLM_zero, LinearIsometryEquiv.symm_apply_eq]
   refine Lp.ext ((hT u).trans ?_)
-  filter_upwards [(quantizeUniformCLM b hb u).coeFn_toLp 2] with x hx
+  filter_upwards [(quantizeUniformCLM b hb u).coeFn_toLp two_ne_zero] with x hx
   rw [hx, coefficient_inclusion, quantizeUniformCLM_apply]
 
 /-- **Sobolev mapping of uniform symbols**, in composable form, for complex Hilbert fibres. Uniform
@@ -199,8 +199,9 @@ theorem norm_toBesselPotentialSpaceCLM_zero_quantizeUniformCLM_ofSpatial_le
   rw [SchwartzMap.norm_toBesselPotentialSpaceCLM_zero,
     SchwartzMap.norm_toBesselPotentialSpaceCLM_zero,
     ← ENNReal.toReal_ofReal (Real.iSup_nonneg fun x ↦ norm_nonneg (f x)), ← ENNReal.toReal_mul]
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (u.memLp p).eLpNorm_ne_top) (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (u.memLp p hp0).eLpNorm_ne_top) (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
       (quantizeUniformCLM _ ha u).continuous.aestronglyMeasurable (.of_forall fun x ↦ ?_) p)
   rw [quantizeUniformCLM_ofSpatial_apply]
   exact ((f x).le_opNorm (u x)).trans

@@ -76,7 +76,8 @@ private theorem exists_wkp_re (k : ℕ) (v : 𝓢(E, ℂ)) :
       (by exact_mod_cast le_top)).trans (by rw [reCLM_norm, one_mul])
   have hre : ContDiff ℝ (⊤ : ℕ∞) (reCLM ∘ v) := reCLM.contDiff.comp (v.smooth ⊤)
   have hmem (i : ℕ) : MemLp (iteratedFDeriv ℝ i (reCLM ∘ v)) p volume :=
-    (memLp_iteratedFDeriv v i p volume).of_le
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne').2
+      (memLp_iteratedFDeriv v i p volume)).of_le
       (hre.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
       (ae_of_all _ (hle i))
   obtain ⟨w, hw, hwn⟩ := TauCeti.Wkp.exists_value_ae_eq_and_norm_le (mu := volume) (p := p)
@@ -182,7 +183,8 @@ theorem exists_lpNorm_iteratedFDeriv_le_norm_toBesselPotentialSpaceCLM (k : ℕ)
   have h₂ := hR (-I • u) i hi
   rw [map_smul (toBesselPotentialSpaceCLM (k : ℝ) p), norm_smul, norm_neg, norm_I, one_mul] at h₂
   rw [hsplit]
-  refine (lpNorm_add_le (memLp_iteratedFDeriv (R u) i p volume) hp.le).trans ?_
+  refine (lpNorm_add_le ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp).ne').2
+    (memLp_iteratedFDeriv (R u) i p volume)) hp.le).trans ?_
   rw [lpNorm_const_smul, nnNorm_I, NNReal.coe_one, one_mul]
   linarith
 

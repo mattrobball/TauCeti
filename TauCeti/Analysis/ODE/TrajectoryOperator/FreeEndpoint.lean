@@ -189,26 +189,32 @@ theorem norm_endTail_le {A₀ : D →L[ℝ] H} {v : D} (hv : A₀ v = 0) {s b : 
         (add_le_add_iff_left _).2 (mul_le_mul_of_nonneg_right htail (norm_nonneg v))
     _ = _ := by ring
 
-/-- The bound of `TauCeti.norm_endTail_le` lies in every `Lᵖ`. -/
+/-- The bound of `TauCeti.norm_endTail_le` has finite `Lᵖ` seminorm for every `p` (for `p ≠ 0`,
+it lies in `Lᵖ`). -/
 theorem memLp_endTail_bound (hw : Continuous w) (hχ : ContDiff ℝ 1 χ)
     (hχ' : HasCompactSupport (deriv χ)) {C ε : ℝ} (hε : 0 < ε) (p : ℝ≥0∞) :
-    MemLp (fun s ↦ Real.exp (w s) * |deriv χ s| * ‖ι‖ + C * Real.exp (-(ε * |s|))) p :=
-  (((hw.rexp.mul (hχ.continuous_deriv le_rfl).abs).mul continuous_const)
-    |>.memLp_of_hasCompactSupport (hχ'.comp_left abs_zero).mul_left.mul_right).add
-    ((memLp_exp_neg_mul_abs hε p).const_mul C)
+    eLpNorm (fun s ↦ Real.exp (w s) * |deriv χ s| * ‖ι‖ + C * Real.exp (-(ε * |s|))) p < ∞ :=
+  eLpNorm_add_lt_top (((hw.rexp.mul (hχ.continuous_deriv le_rfl).abs).mul continuous_const)
+    |>.memLp_of_hasCompactSupport (hχ'.comp_left abs_zero).mul_left.mul_right).eLpNorm_lt_top
+    ((eLpNorm_const_smul C (fun s ↦ Real.exp (-(ε * |s|))) p volume).trans_lt
+      (ENNReal.mul_lt_top eNorm_lt_top (memLp_exp_neg_mul_abs hε p)))
 
 /-- **The weighted-tail condition.** Let `A₀` be the limit of `A` at an end and `v ∈ ker A₀`. If
 the cutoff `χ` has compactly supported derivative and `exp w * |χ| * ‖A - A₀‖` is bounded by a
-two-sided exponential, then the end tail of `v` lies in `Lᵖ`. -/
+two-sided exponential, then the end tail of `v` has finite `Lᵖ` seminorm (for `p ≠ 0`, it lies in
+`Lᵖ`). -/
 theorem memLp_endTail {p : ℝ≥0∞} (hw : Continuous w) (hχ : ContDiff ℝ 1 χ)
     (hχ' : HasCompactSupport (deriv χ)) (hA : Continuous A) {A₀ : D →L[ℝ] H} {v : D}
     (hv : A₀ v = 0) {C ε : ℝ} (hε : 0 < ε)
     (htail : ∀ s, Real.exp (w s) * |χ s| * ‖A s - A₀‖ ≤ C * Real.exp (-(ε * |s|))) :
-    MemLp (endTail w χ ι A v) p :=
-  ((memLp_endTail_bound (C := |C|) hw hχ hχ' hε p).mul_const ‖v‖).of_le
+    eLpNorm (endTail w χ ι A v) p < ∞ :=
+  (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (c := ‖v‖)
     (continuous_endTail hw hχ hA v).aestronglyMeasurable (.of_forall fun s ↦
-      (norm_endTail_le hv ((htail s).trans (by gcongr; exact le_abs_self C))).trans
-        (Real.le_norm_self _))
+      (norm_endTail_le (b := |C| * Real.exp (-(ε * |s|))) hv
+        ((htail s).trans (by gcongr; exact le_abs_self C))).trans
+        (by rw [mul_comm]; exact mul_le_mul_of_nonneg_left (Real.le_norm_self _) (norm_nonneg v)))
+    p).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_endTail_bound (C := |C|) hw hχ hχ' hε p))
 
 /-- **Decay faster than the weight gives the weighted-tail bound.** If, on the support of a cutoff
 `χ` with `|χ| ≤ 1`, the weight grows at most like `δ |s| + c` and `‖A - A₀‖` decays like
@@ -244,8 +250,13 @@ along a constant trajectory at a critical manifold, and the asymptotic operator 
 Floer strip are the cases of interest. -/
 theorem memLp_endTail_const {p : ℝ≥0∞} (hw : Continuous w) (hχ : ContDiff ℝ 1 χ)
     (hχ' : HasCompactSupport (deriv χ)) {B : D →L[ℝ] H} {v : D} (hv : B v = 0) :
-    MemLp (endTail w χ ι (fun _ ↦ B) v) p :=
-  memLp_endTail (A₀ := B) (C := 0) hw hχ hχ' continuous_const hv one_pos fun s ↦ by simp
+    MemLp (endTail w χ ι (fun _ ↦ B) v) p := by
+  have heq : endTail w χ ι (fun _ ↦ B) v = fun s ↦ Real.exp (w s) • deriv χ s • ι v := by
+    ext s
+    simp [endTail_apply, hv]
+  rw [heq]
+  exact (hw.rexp.smul ((hχ.continuous_deriv le_rfl).smul continuous_const))
+    |>.memLp_of_hasCompactSupport (hχ'.smul_right (f' := fun _ ↦ ι v)).smul_left
 
 end EndTail
 

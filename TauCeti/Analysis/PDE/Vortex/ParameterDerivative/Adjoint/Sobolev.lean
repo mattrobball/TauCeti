@@ -182,6 +182,7 @@ theorem exists_forall_exists_mem_ker_inner_sub_eq_zero_and_inclusionLp_ae_eq (m 
   simp only [eLpNorm_restrict_coe_opens_top] at hec
   obtain ⟨hem, hen⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul (by positivity) hec
     (eLpNorm_le_of_forall_inclusionLp_ae_eq (Nat.cast_nonneg k) hw)
+  replace hem := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hem
   -- `y₀` is a weak solution of `L_x Y = 0`, so the weighted elliptic estimate applies.
   obtain ⟨u₀, hu₀, hu₀n⟩ := hK₁b x hx hxb (0 : Lp (EuclideanSpace ℝ (Fin 4)) 2 μ⊤) _
     ((Lp.memLp _).mono_measure (Measure.restrict_coe_opens_top _).ge)

@@ -37,8 +37,9 @@ of the ring of integers of a factor over which `a₂`, `a₄` and `a₆` are int
 `x - θ` is even (`even_valuationOfNeZero_sub_root`), and that on the `2`-torsion branch of `μ` the
 component is a unit outright (`valuation_projFactor_torsion_eq_one`). What is left, and what this
 file does, is to name the Selmer groups, record that evenness *is* Selmer membership
-(`mem_selmerGroupFactor_unit_iff`, over `valuationOfNeZeroMod_mk_eq_one_iff`), and assemble the
-componentwise statement into one about `W.M` along the decomposition `modPowEquivPiFactors`.
+(`mem_selmerGroupFactor_unit_iff`, over `valuationOfNeZeroMod_mk_eq_one_iff_dvd_toAdd`), and
+assemble the componentwise statement into one about `W.M` along the decomposition
+`modPowEquivPiFactors`.
 
 ## Main definitions
 
@@ -186,7 +187,7 @@ lemma mem_selmerGroupFactor_unit_iff (p : W.f.Factors) (u : (𝕃 p)ˣ) :
   -- through `mem_selmerGroupAbove_iff` rather than by unfolding: `selmerGroupAbove` is not
   -- `@[expose]`, so only its characterising lemma is available here.
   rw [selmerGroupFactor, mem_selmerGroupAbove_iff]
-  exact forall₂_congr fun w _ ↦ HeightOneSpectrum.valuationOfNeZeroMod_mk_eq_one_iff w 2 u
+  exact forall₂_congr fun w _ ↦ HeightOneSpectrum.valuationOfNeZeroMod_mk_eq_one_iff_dvd_toAdd w 2 u
 
 /-- The class of `-1` lies in `A(S,2)` for every `S`: its image in each field factor is a square
 root of unity, so has valuation zero at every prime. -/
@@ -271,7 +272,7 @@ lemma mem_selmerGroupFactor_of_eval_f_eq_zero {x : K} (hx : W.f.eval x = 0)
   have hval : w.valuation (𝕃 p) (u : 𝕃 p) = 1 := by
     rw [hudef, IsUnit.unit_spec, W.projFactor_mk_C_sub_X_add_fCofactor x p]
     exact W.valuation_projFactor_torsion_eq_one R p (ha₂ _ hw) (ha₄ _ hw) (ha₆ _ hw) hx (hdx _ hw)
-  simpa using w.dvd_toAdd_valuationOfNeZero (n := 2) (z := 1) (by simp [hval])
+  simpa using w.dvd_toAdd_valuationOfNeZero (n := 2) (u := u) (z := 1) (by simp [hval])
 
 include hd in
 /-- The heart of Step 6: for a point `(x, y)` of `W` and a field factor `K[X] ⧸ (p)` of `W.A`,

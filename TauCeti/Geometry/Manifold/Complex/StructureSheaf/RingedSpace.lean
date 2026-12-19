@@ -135,7 +135,7 @@ theorem locallyRingedSpaceHom_id :
   ext U s
   -- The two sides are typed by pushforwards along different but equal maps, so the evaluation
   -- `locallyRingedSpaceHom_c_app_apply` is applied by unification rather than by rewriting.
-  exact holomorphicStructureSheaf.ext (locallyRingedSpaceHom_c_app_apply id contMDiff_id (op U) s)
+  exact holomorphicStructureSheaf.ext (locallyRingedSpaceHom_c_app_apply id contMDiff_id U s)
 
 /-- **Analytic open embeddings with analytic local inverses are open immersions.** If `f` is an
 analytic open embedding and, at every point `x`, some map `g` that is analytic near `f x` inverts
@@ -191,10 +191,10 @@ theorem locallyRingedSpaceHom_comp (f : X → Y) (hf : ContMDiff I J ω f) (g : 
   -- As for `locallyRingedSpaceHom_id`, the evaluations are applied by unification; the sections
   -- of the composite are pulled back along `g` and then along `f`.
   exact holomorphicStructureSheaf.ext fun x ↦
-    (locallyRingedSpaceHom_c_app_apply (g ∘ f) (hg.comp hf) (op U) s x).trans
+    (locallyRingedSpaceHom_c_app_apply (g ∘ f) (hg.comp hf) U s x).trans
       ((locallyRingedSpaceHom_c_app_apply f hf
-        (op ((Opens.map (locallyRingedSpaceHom g hg).base).obj U))
-        ((locallyRingedSpaceHom g hg).c.app (op U) s) x).trans
-        (locallyRingedSpaceHom_c_app_apply g hg (op U) s _)).symm
+        (op ((Opens.map (locallyRingedSpaceHom g hg).base).obj U.unop))
+        ((locallyRingedSpaceHom g hg).c.app U s) x).trans
+        (locallyRingedSpaceHom_c_app_apply g hg U s _)).symm
 
 end TauCeti.holomorphicStructureSheaf

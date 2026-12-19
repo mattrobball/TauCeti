@@ -40,7 +40,7 @@ finite place of the extension.
   `AbsoluteValue.isNonarchimedean_iff_of_liesOver`).
 * `IsNonarchimedean.isUltrametricDist_withAbs`: equipping a ring with a nonarchimedean real
   absolute value through `WithAbs` produces an ultrametric distance.
-* `IsNonarchimedean.apply_le_one_of_isIntegral`: a nonarchimedean absolute value on an
+* `TauCeti.IsNonarchimedean.apply_le_one_of_isIntegral`: a nonarchimedean absolute value on an
   `R`-algebra which is bounded by `1` on the image of `R` is bounded by `1` on every element
   integral over `R`. Over `ℤ` the hypothesis on `R` is automatic,
   `IsNonarchimedean.apply_le_one_of_isIntegral_int`. This is the absolute-value analogue of
@@ -178,7 +178,7 @@ which is bounded by `1` on the image of `R` is bounded by `1` on every element i
 This is the absolute-value analogue of the forward implication of Mathlib's
 `Valuation.Integers.isIntegral_iff_v_le_one`, and the case of absolute values of
 `IsNonarchimedean.apply_le_one_of_isIntegral_of_isPowMul`. -/
-theorem apply_le_one_of_isIntegral (hv : IsNonarchimedean v)
+theorem _root_.TauCeti.IsNonarchimedean.apply_le_one_of_isIntegral (hv : IsNonarchimedean v)
     (h : ∀ r : R, v (algebraMap R F r) ≤ 1) {x : F} (hx : IsIntegral R x) : v x ≤ 1 :=
   hv.apply_le_one_of_isIntegral_of_isPowMul v.nonneg (fun a b ↦ (v.map_mul a b).le)
     (MulHomClass.isPowMul v) h hx
@@ -191,7 +191,7 @@ theorem apply_le_one_of_isIntegral_int (hv : IsNonarchimedean v) {x : F} (hx : I
   -- `S` need not be a ring, so `v (-1) = 1` comes from `v (-1) ^ 2 = v 1` and `0 ≤ v (-1)`.
   have hneg : v (-1) = 1 := (pow_eq_one_iff_of_nonneg (v.nonneg _) two_ne_zero).mp <| by
     rw [sq, ← map_mul, neg_one_mul, neg_neg, v.map_one]
-  refine hv.apply_le_one_of_isIntegral (fun r ↦ ?_) hx
+  refine TauCeti.IsNonarchimedean.apply_le_one_of_isIntegral hv (fun r ↦ ?_) hx
   simpa using hv.apply_intCast_le_one (by simp) v.map_one
     (fun a ↦ by rw [neg_eq_neg_one_mul, map_mul, hneg, one_mul]) (n := r)
 
@@ -266,8 +266,10 @@ theorem isNontrivial_iff_of_liesOver {K L : Type*} [Field K] [Field L] [Algebra 
   have hna : IsNonarchimedean w :=
     isNonarchimedean_of_forall_natCast_le_one fun n ↦ by simpa using hle n
   obtain ⟨x, hx, hx1⟩ := hw
-  have h1 := hna.apply_le_one_of_isIntegral hle (Algebra.IsIntegral.isIntegral x)
-  have h2 := hna.apply_le_one_of_isIntegral hle (Algebra.IsIntegral.isIntegral x⁻¹)
+  have h1 := TauCeti.IsNonarchimedean.apply_le_one_of_isIntegral hna hle
+    (Algebra.IsIntegral.isIntegral x)
+  have h2 := TauCeti.IsNonarchimedean.apply_le_one_of_isIntegral hna hle
+    (Algebra.IsIntegral.isIntegral x⁻¹)
   rw [map_inv₀, inv_le_one₀ (w.pos hx)] at h2
   exact hx1 (le_antisymm h1 h2)
 

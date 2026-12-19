@@ -217,8 +217,8 @@ theorem memLp_orthonormalJet (hρ : IsWeight U ρ) (hξ : ξ ∈ testSection V U
   have hfin : areaMeasure U ρ (tsupport ξ) < ∞ := hρ.areaMeasure_lt_top hξc hξU
   have : IsFiniteMeasure ((areaMeasure U ρ).restrict (tsupport ξ)) :=
     isFiniteMeasure_restrict.2 hfin.ne
-  rw [memLp_iff, ← eLpNorm_restrict_eq_of_support_subset hc.aestronglyMeasurable
-    (support_orthonormalJet_subset ρ ξ)]
+  rw [← Set.indicator_eq_self.2 (support_orthonormalJet_subset ρ ξ),
+    memLp_indicator_iff_restrict (isClosed_tsupport ξ).measurableSet.nullMeasurableSet]
   exact MemLp.of_bound hc.aestronglyMeasurable M (Eventually.of_forall hM)
 
 /-! ### Weights of bounded geometry and Morrey's estimate -/
@@ -518,7 +518,7 @@ theorem HasBoundedGeometry.exists_norm_testSectionToBCF_le (hρ : HasBoundedGeom
   refine (BoundedContinuousFunction.norm_le (by positivity)).2 fun z ↦ ?_
   rw [coe_testSectionToBCF, norm_toW1p]
   by_cases hz : z ∈ U
-  · have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top hfin.ne)
+  · have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top hfin.eLpNorm_ne_top)
       (hK _ (hξ2.of_le (by norm_num)).contDiffOn z hz)
     rwa [ENNReal.toReal_mul, toReal_eNorm, ENNReal.coe_toReal] at h
   · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hξU h), norm_zero]

@@ -272,10 +272,10 @@ theorem _root_.MeasureTheory.MemLp.higherReflection {k : ℕ} {p : ℝ≥0∞} {
     apply memLp_finsetSum
     intro j _
     have hj : MemLp (fun t ↦ g (higherReflectionNode j * t)) p volume := by
-      rw [MemLp, eLpNorm_comp_higherReflectionNode]
-      exact ENNReal.mul_lt_top
-        (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top).lt_top
-        hg.eLpNorm_lt_top
+      have hm : MemLp g p (Measure.map (higherReflectionNode j * ·) volume) := by
+        rw [Real.map_volume_mul_left (higherReflectionNode_neg j).ne]
+        exact hg.smul_measure ENNReal.ofReal_ne_top
+      exact hm.comp_of_map (measurable_const_mul _).aemeasurable
     exact hj.const_smul _
   have hsum : (fun t ↦ ∑ j : Fin k,
       higherReflectionCoeff k j • g (higherReflectionNode j * t)) =

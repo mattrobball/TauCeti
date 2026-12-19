@@ -55,7 +55,7 @@ hold in the degenerate cases only through those conventions.
 * `TauCeti.norm_fderiv_heatKernel`: its size, `‖∇K_t(x)‖ = ‖x‖ / (2t) K_t(x)` for `t ≥ 0`.
 * `TauCeti.integral_heatKernel`: `∫ K_t = 1` for `t > 0`.
 * `TauCeti.eLpNorm_heatKernel_le`: an explicit `Lᵠ` bound for `1 ≤ q ≤ ∞`.
-* `TauCeti.memLp_heatKernel`: for `t > 0`, `K_t` belongs to every `Lᵠ`, `0 ≤ q ≤ ∞`.
+* `TauCeti.memLp_heatKernel`: for `t > 0`, `K_t` has finite `Lᵠ` seminorm, `0 ≤ q ≤ ∞`.
 * `TauCeti.laplacian_heatKernel`: `Δ K_t(x) = (‖x‖² / (4t²) - n / (2t)) K_t(x)`.
 * `TauCeti.fderiv_heatKernel_apply_self`: the radial derivative in terms of the kernel and its
   Laplacian, `D K_t(x) x = -n K_t(x) - 2t Δ K_t(x)`.
@@ -339,14 +339,20 @@ theorem eLpNorm_heatKernel_le {t : ℝ} (ht : 0 < t) {q : ℝ≥0∞} (hq : 1 �
   rw [he]
   simp only [c, ← rpow_mul (by positivity : 0 ≤ 4 * π * t)]
 
-/-- At every positive time `t`, the heat kernel `K_t` belongs to every `Lᵠ`, `0 ≤ q ≤ ∞`. -/
+/-- At every positive time `t`, the heat kernel `K_t` has finite `Lᵠ` seminorm, `0 ≤ q ≤ ∞`.
+(For `q ≠ 0` this says that `K_t` belongs to `Lᵠ`, see `MeasureTheory.memLp_iff_eLpNorm_of_ne_zero`;
+in positive dimension `K_t` is not `MemLp` for `q = 0`, its support having infinite measure.) -/
 theorem memLp_heatKernel {t : ℝ} (ht : 0 < t) {q : ℝ≥0∞} :
-    MemLp (heatKernel t : E → ℝ) q volume := by
+    eLpNorm (heatKernel t : E → ℝ) q volume < ⊤ := by
+  rcases eq_or_ne q 0 with rfl | hq
+  · exact (eLpNorm_exponent_zero (contDiff_heatKernel t (k := 0)).continuous.aestronglyMeasurable
+      ).trans_lt ENNReal.zero_lt_top
+  refine (memLp_iff_eLpNorm_of_ne_zero hq).1 ?_
   -- `K_t` is a constant multiple of the real part of the Schwartz Gaussian at `(4t)⁻¹`.
   have hb : 0 < (((4 * t)⁻¹ : ℝ) : ℂ).re := by
     rw [Complex.ofReal_re]
     positivity
-  have h := ((SchwartzMap.gaussian (V := E) hb).memLp q volume).re
+  have h := ((SchwartzMap.gaussian (V := E) hb).memLp q hq volume).re
   rw [SchwartzMap.coe_gaussian_ofReal] at h
   convert h.const_mul ((4 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2)) using 2 with x
   rw [heatKernel_apply, RCLike.re_to_complex, Complex.ofReal_re]

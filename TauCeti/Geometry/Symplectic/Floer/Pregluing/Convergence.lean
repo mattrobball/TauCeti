@@ -67,7 +67,8 @@ and then `k` large makes the `Lᵖ` norm of the jet as small as required.
 ## Main results
 
 * `TauCeti.Floer.eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue`: the jets of
-  `w_k - w_{R_k}` eventually lie in `Lᵖ(ℝ × [0, 1])`, and their norms tend to zero.
+  `w_k - w_{R_k}` eventually have finite `Lᵖ` seminorm on `ℝ × [0, 1]`, and their norms tend
+  to zero.
 
 ## References
 
@@ -325,7 +326,8 @@ map `w_k` is within `C e^{-κ (R_k - |s|)}` of the stationary cylinder over `x` 
 `|s| ≤ R_k - ρ`, within `C e^{κ (s + R_k)}` of that over `x₋` for `s ≤ -R_k - ρ` and within
 `C e^{-κ (s - R_k)}` of that over `x₊` for `s ≥ R_k + ρ`, in `C¹`. Then the jets
 `(ξ, ∂s ξ, ∂t ξ)` of `ξ_k = w_k - w_{R_k}`, for the pre-glued maps `w_{R_k} = preglue x u v R_k`,
-eventually lie in `Lᵖ(ℝ × [0, 1])` and their `Lᵖ` norms tend to zero. All bounds are only required
+eventually have finite `Lᵖ` seminorm on `ℝ × [0, 1]` (for `p ≠ 0`, they lie in `Lᵖ`) and their
+`Lᵖ` norms tend to zero. All bounds are only required
 for `t ∈ [0, 1]`. -/
 theorem eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue {ι : Type*} {l : Filter ι}
     {x xm xp : ℝ → V} {u v : ℝ × ℝ → V} {w : ι → ℝ × ℝ → V} {R : ι → ℝ} {C κ ρ : ℝ}
@@ -351,7 +353,7 @@ theorem eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue {ι : Type*} {l : F
     (hwp : ∀ᶠ k in l, ∀ s, R k + ρ ≤ s → ∀ t ∈ Icc (0 : ℝ) 1, ‖w k (s, t) - xp t‖ +
       ‖fderiv ℝ (w k) (s, t) - (snd ℝ ℝ ℝ).smulRight (deriv xp t)‖ ≤
         C * exp (-(κ * (s - R k)))) :
-    (∀ᶠ k in l, MemLp (jet (w k - preglue x u v (R k))) p stripMeasure) ∧
+    (∀ᶠ k in l, eLpNorm (jet (w k - preglue x u v (R k))) p stripMeasure < ∞) ∧
       Tendsto (fun k ↦ eLpNorm (jet (w k - preglue x u v (R k))) p stripMeasure) l (𝓝 0) := by
   refine eventually_memLp_and_tendsto_eLpNorm_of_le (R := R) (half_pos hκ) p
     (fun k ↦ (continuous_jet ((hw k).sub (contDiff_preglue hx hu hv))).aestronglyMeasurable)

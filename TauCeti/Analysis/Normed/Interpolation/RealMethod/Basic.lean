@@ -374,9 +374,12 @@ def kMethod (θ : ℝ) (q : ℝ≥0∞) : Submodule 𝕜 C.SumSpace where
 theorem mem_kMethod_iff {u : C.SumSpace} : u ∈ C.kMethod θ q ↔ C.kMethodENorm θ q u < ∞ :=
   Iff.rfl
 
+/-- Membership in the `K`-method space is finiteness of the `Lᵠ(dt / t)` seminorm of
+`t ↦ t ^ (-θ) K(t, u)`. (This is what `MemLp _ q multHaar` meant before Mathlib's `MemLp` at
+`q = 0` started to also require a support of finite measure.) -/
 theorem mem_kMethod_iff_memLp {u : C.SumSpace} :
-    u ∈ C.kMethod θ q ↔ MemLp (fun t => t ^ (-θ) * C.kFunctional t u) q multHaar := by
-  rw [mem_kMethod_iff, kMethodENorm_def, memLp_iff]
+    u ∈ C.kMethod θ q ↔ eLpNorm (fun t => t ^ (-θ) * C.kFunctional t u) q multHaar < ∞ := by
+  rw [mem_kMethod_iff, kMethodENorm_def]
 
 /-- For `0 < θ < 1` the intersection lies in the real interpolation space. -/
 theorem fstToSum_interFst_mem_kMethod (hθ : θ ∈ Ioo 0 1) (x : C.inter) :

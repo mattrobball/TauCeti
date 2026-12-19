@@ -238,8 +238,9 @@ cylinder over `x` as `s → +∞` and within `C₀ e^{κ₀ s}` of that over `x�
 within `C₀ e^{κ₀ s}` of the stationary cylinder over `x` as `s → -∞` and within `C₀ e^{-κ₀ s}` of
 that over `x₊` as `s → +∞`. Suppose the translates `w_k(s - R_k, t)` and `w_k(s + R_k, t)`
 converge to `u` and `v` in `C¹`, locally uniformly. Then the jets of `w_k - w_{R_k}`, for the
-pre-glued maps `w_{R_k} = TauCeti.Floer.preglue x u v R_k`, eventually lie in `Lᵖ(ℝ × [0, 1])`,
-and their `Lᵖ` norms tend to zero, for every exponent `p`. -/
+pre-glued maps `w_{R_k} = TauCeti.Floer.preglue x u v R_k`, eventually have finite `Lᵖ`
+seminorm on `ℝ × [0, 1]` (for `p ≠ 0`, they lie in `Lᵖ`), and their `Lᵖ` norms tend to zero, for
+every exponent `p`. -/
 theorem eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue_of_neck {ι : Type*} {l : Filter ι}
     (hH : ContDiff ℝ 3 (uncurry H)) (hHper : Periodic H 1) (hW : IsOpen W)
     (hJ : ContDiffOn ℝ 2 (fun p : ℝ × V ↦ (J p.1 p.2).toLinearMap.toContinuousLinearMap) W)
@@ -295,7 +296,7 @@ theorem eventually_memLp_and_tendsto_eLpNorm_jet_sub_preglue_of_neck {ι : Type*
       ∫ z in Icc (R k + T) b ×ˢ Icc 0 1,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun z ↦ H z.2) (w k) z ≤ δ)
     (p : ℝ≥0∞) :
-    (∀ᶠ k in l, MemLp (jet (w k - preglue x u v (R k))) p stripMeasure) ∧
+    (∀ᶠ k in l, eLpNorm (jet (w k - preglue x u v (R k))) p stripMeasure < ∞) ∧
       Tendsto (fun k ↦ eLpNorm (jet (w k - preglue x u v (R k))) p stripMeasure) l (𝓝 0) := by
   obtain ⟨C, κ, hκ, ρ, hρ, hwx, hwm, hwp⟩ :=
     exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_of_neck hH hHper hW hJ hJper
@@ -406,7 +407,9 @@ theorem eventually_exists_ae_eq_jet_sub_preglue_and_norm_le_of_neck {ι : Type*}
   have hx2 : ContDiff ℝ 2 x :=
     ω.contDiff_of_hasDerivAt_hamiltonianVectorField (n := 1) (hH.of_le (by norm_num)) hx
   refine eventually_exists_ae_eq_jet_and_norm_le hpt
-    (fun k ↦ ((hw k).of_le (by norm_num)).sub (contDiff_preglue hx2 hu hv)) (fun k s t ↦ ?_) hmem
+    (fun k ↦ ((hw k).of_le (by norm_num)).sub (contDiff_preglue hx2 hu hv)) (fun k s t ↦ ?_)
+    (hmem.mono fun k hk ↦
+      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 hk)
     htend hr
   exact congrArg₂ (· - ·) (hwper k s t) (periodic_preglue hxper hup hvp s t)
 

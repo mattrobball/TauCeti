@@ -739,6 +739,7 @@ private theorem exists_inclusionLp_ae_eq_of_eq_neg_sum_choose {k n : ℕ}
     Finset.mem_Icc.2 ⟨by omega, Nat.sub_le n j⟩
   rw [← ENNReal.coe_pow, ← ENNReal.coe_mul] at hy
   obtain ⟨hym, hyn⟩ := memLp_and_toReal_eLpNorm_le_of_eLpNorm_le_mul (by positivity) hy hg
+  replace hym := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hym
   -- The binomial coefficients go into the coefficients: `bⱼ' = C(n,j) b_(n-j)`.
   obtain ⟨u, hu, hun⟩ := exists_inclusionLp_ae_eq_of_sobolevGaugeFixedOperator_eq_neg_sum hx hK₁
     hK₁b hC hCb hax (b := fun j : Fin n ↦ (n.choose j : ℝ) • b (n - j))

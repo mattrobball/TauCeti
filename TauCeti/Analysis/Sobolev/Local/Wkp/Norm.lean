@@ -50,12 +50,13 @@ variable {p : ℝ≥0∞} {Ω : Opens ℂ}
 
 /-- A field `g` at level `j` of finite `W^{n,p}(Ω)` norm is the level-`j` member of a chain of
 iterated gradients on `Ω`, from level `j` through `j + n`, each the weak derivative of the
-previous one and each in `Lᵖ(Ω)`, whose `Lᵖ(Ω)` norms add up to at most `‖g‖_{W^{n,p}(Ω)}`. -/
+previous one and each of finite `Lᵖ(Ω)` seminorm, whose `Lᵖ(Ω)` norms add up to at most
+`‖g‖_{W^{n,p}(Ω)}`. -/
 private theorem exists_iteratedGradient_chain_of_eLpNormWkp_ne_top (n : ℕ) :
     ∀ (j : ℕ) (g : ℂ → IteratedGradient ℂ j), eLpNormWkp p Ω n g ≠ ∞ →
       ∃ G : (i : ℕ) → ℂ → IteratedGradient ℂ i, G j = g ∧
         (∀ i, j ≤ i → i < j + n → HasWeakFDerivOn volume Ω (G i) (G (i + 1))) ∧
-        (∀ i, j ≤ i → i ≤ j + n → MemLp (G i) p (volume.restrict Ω)) ∧
+        (∀ i, j ≤ i → i ≤ j + n → eLpNorm (G i) p (volume.restrict Ω) < ∞) ∧
         ∑ i ∈ Finset.Ico j (j + n + 1), eLpNorm (G i) p (volume.restrict Ω) ≤
           eLpNormWkp p Ω n g := by
   induction n with
@@ -95,9 +96,10 @@ represented by an element of `Wkp volume Ω p k` whose norm is at most `eLpNormW
 theorem exists_wkp_norm_le_eLpNormWkp {k : ℕ} {u : ℂ → ℝ} (hu : eLpNormWkp p Ω k u ≠ ∞) :
     ∃ v : Wkp volume Ω p k, Wkp.value k v =ᵐ[volume.restrict Ω] u ∧
       ENNReal.ofReal ‖v‖ ≤ eLpNormWkp p Ω k u := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   cases k with
   | zero =>
-    have hu' := memLp_of_eLpNormWkp_ne_top hu
+    have hu' := (memLp_iff_eLpNorm_of_ne_zero hp0).2 (memLp_of_eLpNormWkp_ne_top hu)
     refine ⟨hu'.toLp u, by rw [Wkp.value_zero]; exact hu'.coeFn_toLp, ?_⟩
     rw [eLpNormWkp_zero] at hu ⊢
     exact (congrArg ENNReal.ofReal (Lp.norm_toLp u hu')).trans_le
@@ -115,8 +117,9 @@ theorem exists_wkp_norm_le_eLpNormWkp {k : ℕ} {u : ℂ → ℝ} (hu : eLpNormW
       simpa only [hG0, InnerProductSpace.toDualSymmL_apply,
         InnerProductSpace.innerSL_toDual_symm] using hD
     obtain ⟨v, hv, -, hnorm⟩ := Wkp.exists_value_iteratedGradient_ae_eq_of_chain n
-      (memLp_of_eLpNormWkp_ne_top hu) h0 (fun i hi => hG i (Nat.zero_le i) (by omega))
-      fun i hi => hGp i (Nat.zero_le i) (by omega)
+      ((memLp_iff_eLpNorm_of_ne_zero hp0).2 (memLp_of_eLpNormWkp_ne_top hu)) h0
+      (fun i hi => hG i (Nat.zero_le i) (by omega))
+      fun i hi => (memLp_iff_eLpNorm_of_ne_zero hp0).2 (hGp i (Nat.zero_le i) (by omega))
     refine ⟨v, hv, hnorm.trans ?_⟩
     rw [hueq, Finset.range_eq_Ico]
     gcongr
